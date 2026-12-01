@@ -3,10 +3,21 @@
   "version": "1.0.0",
   "description": "A personal local web search MCP server. Built to avoid paying for search APIs or manually copy-pasting search results into AI agents for occasional lookups.",
   "main": "dist/app.cjs",
-  "bin": "dist/app.cjs",
+  "bin": {
+    "local-browser-search-mcp": "dist/app.cjs"
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup && node -e \"const fs=require('fs'); fs.copyFileSync('node_modules/jsdom/lib/jsdom/living/xhr/xhr-sync-worker.js','dist/xhr-sync-worker.js')\"",
     "build:release": "node scripts/build-release.mjs",
+    "prepublishOnly": "npm run build",
     "start": "node dist/app.cjs",
     "dev": "ts-node src/index.ts",
     "typecheck": "tsc --noEmit",
