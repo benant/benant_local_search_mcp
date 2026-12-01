@@ -162,8 +162,8 @@
       const d = await r.json();
       document.getElementById('portVal').textContent = d.port;
       document.getElementById('pidVal').textContent = d.pid;
-      document.getElementById('browserVal').textContent = d.browser.displayName + (d.browser.detected ? '' : ' (미감지)');
-      document.getElementById('browserPathVal').textContent = d.browser.path || '-';
+      document.getElementById('browserVal').textContent = d.browser.detected ? d.browser.displayName : '미감지 (Chrome/Edge 설치 필요)';
+      document.getElementById('browserPathVal').textContent = d.browser.path || 'Chrome/Edge 미설치. 설치: https://www.google.com/chrome/';
       document.getElementById('hitRateVal').textContent = (d.cache.hitRate*100).toFixed(1) + '%';
       document.getElementById('cacheSizeVal').textContent = d.cache.size;
       document.getElementById('dashUrl').textContent = 'http://127.0.0.1:' + d.port + '/';
