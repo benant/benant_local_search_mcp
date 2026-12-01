@@ -15,11 +15,7 @@ A local, API-key-free web search MCP (Model Context Protocol) server that reuses
 
 ## Installation
 
-```sh
-npm install -g benant_local_search_mcp
-```
-
-Or from source:
+### From source (recommended)
 
 ```sh
 git clone https://github.com/benant/benant_local_search_mcp.git
@@ -27,6 +23,25 @@ cd benant_local_search_mcp
 npm install
 npm run build
 ```
+
+### Optional: global CLI command
+
+```sh
+# Development (symlink, reflects source changes)
+npm link
+
+# Or install a copy globally
+npm install -g .
+```
+
+After that you can run `benant_local_search_mcp` from anywhere.
+
+### From release bundle (no build needed)
+
+Download the release archive from the GitHub Releases page, then:
+
+- Windows: run `start-search-mcp.bat`
+- Ubuntu: `chmod +x start-search-mcp.sh && ./start-search-mcp.sh`
 
 ## Usage
 
