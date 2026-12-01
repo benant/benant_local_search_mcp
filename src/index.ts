@@ -118,6 +118,13 @@ async function startDaemon(opts: ReturnType<typeof parseArgs>): Promise<void> {
   if (port) {
     console.log(`Server started at http://127.0.0.1:${port}/ (pid ${child.pid})`);
     console.log(`Dashboard: http://127.0.0.1:${port}/   MCP: http://127.0.0.1:${port}/mcp`);
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/api/status`);
+      const d: any = await res.json();
+      if (!d?.browser?.detected) {
+        console.log('WARNING: No system browser (Chrome/Edge) detected. Install one for search to work: https://www.google.com/chrome/');
+      }
+    } catch {}
   } else {
     console.log(`Server starting in background (pid ${child.pid}). Check status with: benant_local_search_mcp (or curl http://127.0.0.1:3847/api/status)`);
   }

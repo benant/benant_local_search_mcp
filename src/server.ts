@@ -231,6 +231,9 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
     res.type('text/markdown').send(loadSkillMd());
   });
 
+  if (!browserManager.isAvailable()) {
+    console.warn('WARNING: No system browser (Chrome/Edge) detected. Search will not work until you install one: https://www.google.com/chrome/');
+  }
   const httpServer = app.listen(port, '127.0.0.1', () => {
     logger.info('Server listening', { port, url: `http://127.0.0.1:${port}` });
     try {
