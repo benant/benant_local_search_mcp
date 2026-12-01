@@ -1,25 +1,25 @@
 # local-browser-search-mcp
 
-로컬 브라우저(Chrome/Edge)를 재사용해 **API 키 없이** 웹 검색과 본문 추출을 제공하는 MCP(Model Context Protocol) 서버입니다.
+A local, API-key-free web search MCP (Model Context Protocol) server that reuses the system browser (Chrome/Edge).
 
-- Streamable HTTP MCP (`/mcp`) + stdio 브리지 동시 지원
-- DuckDuckGo → Bing → Google 폴백 체인
-- Readability + Turndown으로 깔끔한 Markdown 본문 추출
-- 로컬 대시보드 UI (연결 설정 복사, 라이브 검색 테스트, 실시간 로그)
-- Windows / Ubuntu 지원
+- Streamable HTTP MCP (`/mcp`) + stdio bridge
+- DuckDuckGo → Bing → Google fallback chain
+- Clean Markdown extraction via Readability + Turndown
+- Local dashboard UI (copy-ready agent configs, live search test, real-time logs)
+- Windows / Ubuntu / headless server support
 
-## 요구사항
+## Requirements
 
-- Node.js v20 이상
-- 시스템에 Chrome 또는 Edge 설치 (headless 실행 가능, 브라우저 바이너리 내장하지 않음)
+- Node.js v20 or later
+- Google Chrome or Microsoft Edge installed on the system (headless-capable; no bundled browser binaries)
 
-## 설치
+## Installation
 
 ```sh
 npm install -g benant_local_search_mcp
 ```
 
-또는 소스에서:
+Or from source:
 
 ```sh
 git clone https://github.com/benant/benant_local_search_mcp.git
@@ -28,21 +28,21 @@ npm install
 npm run build
 ```
 
-## 실행
+## Usage
 
 ```sh
-benant_local_search_mcp            # 기본 포트 3847, 브라우저 자동 오픈
-benant_local_search_mcp --no-open  # 브라우저 오픈 없이 (headless/서버)
+benant_local_search_mcp            # default port 3847, opens browser
+benant_local_search_mcp --no-open  # no browser (headless/server)
 benant_local_search_mcp --port 3848
-benant_local_search_mcp --stdio     # stdio MCP 브리지
-benant_local_search_mcp stop       # 실행 중인 서버 중지
+benant_local_search_mcp --stdio    # stdio MCP bridge
+benant_local_search_mcp stop       # stop running server
 benant_local_search_mcp --help
 ```
 
-대시보드: `http://127.0.0.1:<port>/`  
-MCP 엔드포인트: `http://127.0.0.1:<port>/mcp`
+Dashboard: `http://127.0.0.1:<port>/`  
+MCP endpoint: `http://127.0.0.1:<port>/mcp`
 
-## MCP 클라이언트 연결
+## MCP client configuration
 
 OpenCode (`opencode.json`):
 ```json
@@ -81,21 +81,21 @@ Stdio:
 }
 ```
 
-## MCP 도구
+## MCP tools
 
-- `web_search`: `query` (필수), `limit` (1-10, 기본 5), `engine` (auto|duckduckgo|bing|google), `fetchContent` (boolean)
-- `fetch_page`: `url` (필수), `maxLength` (기본 8000)
+- `web_search`: `query` (required), `limit` (1-10, default 5), `engine` (auto|duckduckgo|bing|google), `fetchContent` (boolean)
+- `fetch_page`: `url` (required), `maxLength` (default 8000)
 
-## 개발
+## Development
 
 ```sh
 npm run build          # tsup -> dist/app.cjs
-npm run build:release  # Windows/Ubuntu 배포본 생성 (release/)
-npm test               # 단위 + E2E 테스트
+npm run build:release  # Windows/Ubuntu release bundles (release/)
+npm test               # unit + e2e tests
 npm run typecheck      # tsc --noEmit
 ```
 
-## 라이선스
+## License
 
 ISC
 EOF
