@@ -1,5 +1,11 @@
 # local-browser-search-mcp
 
+> **Notice:** This tool is intended for **personal, low-volume use only**.
+> It scrapes public search engines (DuckDuckGo, Bing, Google) without their official APIs,
+> which may conflict with their Terms of Service. Do not use it for bulk data collection,
+> commercial redistribution, or any purpose that violates applicable laws or site policies.
+> Respect robots.txt and each provider's terms. Use responsibly.
+
 A local, API-key-free web search MCP (Model Context Protocol) server that reuses the system browser (Chrome/Edge).
 
 - Streamable HTTP MCP (`/mcp`) + stdio bridge
