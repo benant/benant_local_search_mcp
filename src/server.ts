@@ -249,7 +249,8 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 
-  if (!options.noOpen) {
+  const noOpen = options.noOpen || (process.platform === 'linux' && !process.env.DISPLAY);
+  if (!noOpen) {
     // delay open slightly
     setTimeout(() => {
       openBrowser(`http://127.0.0.1:${port}/`).catch(() => {});

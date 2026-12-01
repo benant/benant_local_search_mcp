@@ -33,6 +33,20 @@ export function detectSystemBrowser(): string | null {
   for (const candidate of candidates) {
     if (candidate && fs.existsSync(candidate)) return candidate;
   }
+  // PATH 기반 탐색 (헤드리스 서버 등 비표준 설치 경로 대응)
+  const pathEnv = process.env.PATH || '';
+  const names = process.platform === 'win32'
+    ? ['chrome.exe', 'msedge.exe', 'chromium.exe']
+    : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'];
+  for (const dir of pathEnv.split(path.delimiter)) {
+    for (const name of names) {
+      const full = path.join(dir, name);
+      try { if (fs.existsSync(full)) return full; } catch {}
+    }
+  }
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    return process.env.CHROME_PATH;
+  }
   return null;
 }
 
