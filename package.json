@@ -1,0 +1,46 @@
+{
+  "name": "local-browser-search-mcp",
+  "version": "1.0.0",
+  "description": "A personal local web search MCP server. Built to avoid paying for search APIs or manually copy-pasting search results into AI agents for occasional lookups.",
+  "main": "dist/app.cjs",
+  "bin": "dist/app.cjs",
+  "scripts": {
+    "build": "tsup && node -e \"const fs=require('fs'); fs.copyFileSync('node_modules/jsdom/lib/jsdom/living/xhr/xhr-sync-worker.js','dist/xhr-sync-worker.js')\"",
+    "build:release": "node scripts/build-release.mjs",
+    "start": "node dist/app.cjs",
+    "dev": "ts-node src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit.test.ts",
+    "test:e2e": "vitest run tests/e2e.test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benant/benant_local_search_mcp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/benant/benant_local_search_mcp/issues"
+  },
+  "homepage": "https://github.com/benant/benant_local_search_mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@mozilla/readability": "^0.6.0",
+    "express": "^5.3.0",
+    "jsdom": "^31.0.1",
+    "open": "^11.0.4",
+    "playwright-core": "^1.65.1",
+    "turndown": "^7.2.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

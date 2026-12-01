@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>local-browser-search-mcp Dashboard</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --accent2: #a78bfa; --border: #334155; --ok: #22c55e;
+    --warn: #f59e0b; --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  h1 { margin:0; font-size:22px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#064e3b; color:#6ee7b7; font-size:13px; font-weight:600; }
+  .badge .dot { width:8px; height:8px; border-radius:50%; background:#22c55e; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card h2 { margin:0 0 12px; font-size:16px; color:var(--accent); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .label { color:var(--muted); font-size:13px; min-width:90px; }
+  .value { font-family:monospace; font-size:13px; word-break:break-all; }
+  button { background:var(--accent); color:#0f172a; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+  button.secondary { background:var(--border); color:var(--text); }
+  button:hover { opacity:0.9; }
+  textarea, input, select { width:100%; background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-family:monospace; font-size:13px; }
+  textarea { min-height:140px; resize:vertical; }
+  .tabs { display:flex; gap:4px; margin-bottom:8px; }
+  .tab { padding:6px 12px; border-radius:6px; cursor:pointer; background:var(--border); color:var(--text); font-size:13px; }
+  .tab.active { background:var(--accent); color:#0f172a; }
+  .tabpane { display:none; }
+  .tabpane.active { display:block; }
+  .logbox { background:#0b1220; border:1px solid var(--border); border-radius:8px; padding:8px; height:260px; overflow:auto; font-family:monospace; font-size:12px; }
+  .logline { padding:2px 0; border-bottom:1px solid #1f2937; white-space:pre-wrap; word-break:break-all; }
+  .logline.info { color:#cbd5e1; }
+  .logline.warn { color:#fbbf24; }
+  .logline.error { color:#f87171; }
+  .logline.debug { color:#94a3b8; }
+  .result { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; }
+  .result a { color:var(--accent); text-decoration:none; }
+  .result .title { font-weight:600; margin-bottom:4px; }
+  .result .snippet { color:var(--muted); font-size:13px; }
+  .statusgrid { display:grid; grid-template-columns: repeat(2,1fr); gap:6px; }
+  .toast { position:fixed; bottom:20px; right:20px; background:#064e3b; color:#6ee7b7; padding:10px 16px; border-radius:8px; display:none; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-all; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>local-browser-search-mcp</h1>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;">로컬 브라우저 기반 웹 검색 MCP 서버</div>
+    </div>
+    <span class="badge" id="statusBadge"><span class="dot"></span> Online</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>서버 상태</h2>
+      <div class="statusgrid">
+        <div class="label">포트</div><div class="value" id="portVal">-</div>
+        <div class="label">PID</div><div class="value" id="pidVal">-</div>
+        <div class="label">브라우저</div><div class="value" id="browserVal">-</div>
+        <div class="label">브라우저 경로</div><div class="value" id="browserPathVal">-</div>
+        <div class="label">캐시 히트율</div><div class="value" id="hitRateVal">-</div>
+        <div class="label">캐시 항목</div><div class="value" id="cacheSizeVal">-</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>에이전트 연결 설정 (원클릭 복사)</h2>
+      <div class="tabs">
+        <div class="tab active" data-tab="skill">스킬로 설치 (권장)</div>
+        <div class="tab" data-tab="opencode">OpenCode</div>
+        <div class="tab" data-tab="cursor">Cursor / Claude Desktop (HTTP)</div>
+        <div class="tab" data-tab="stdio">Stdio</div>
+      </div>
+      <div class="tabpane active" id="pane-skill">
+        <p style="color:var(--muted);font-size:12px;">OpenCode 스킬로 간단 설치</p>
+        <textarea id="cfg-skill" readonly></textarea>
+        <button onclick="copyText('cfg-skill')">복사</button>
+        <p style="color:var(--muted);font-size:12px;margin-top:8px;">가장 간단한 방법: AI 에이전트 채팅에 아래 한 줄을 입력하세요.</p>
+        <p style="font-family:monospace;font-size:13px;margin:6px 0;">set up http://127.0.0.1:<span id="skillPort">3847</span>/SKILL.md</p>
+        <p style="color:var(--muted);font-size:12px;">SKILL.md는 이 서버가 직접 제공합니다. OpenCode가 자동으로 스킬을 설치합니다.</p>
+      </div>
+      <div class="tabpane" id="pane-opencode">
+        <p style="color:var(--muted);font-size:12px;">opencode.json</p>
+        <textarea id="cfg-opencode" readonly></textarea>
+        <button onclick="copyText('cfg-opencode')">복사</button>
+      </div>
+      <div class="tabpane" id="pane-cursor">
+        <p style="color:var(--muted);font-size:12px;">mcp.json (HTTP)</p>
+        <textarea id="cfg-cursor" readonly></textarea>
+        <button onclick="copyText('cfg-cursor')">복사</button>
+      </div>
+      <div class="tabpane" id="pane-stdio">
+        <p style="color:var(--muted);font-size:12px;">mcp.json (Stdio)</p>
+        <textarea id="cfg-stdio" readonly></textarea>
+        <button onclick="copyText('cfg-stdio')">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>설치 및 실행 가이드</h2>
+    <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:13px;">
+      <li>Node.js v20+ 설치 (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)</li>
+      <li>프로젝트 폴더에서 의존성 설치: <code>npm install</code></li>
+      <li>빌드: <code>npm run build</code></li>
+      <li>실행: <code>npm start</code> (또는 <code>node dist/app.cjs</code>) — 브라우저가 자동으로 열립니다.</li>
+      <li>포트 기본 3847 (충돌 시 자동 증가). CLI 옵션: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code></li>
+      <li>위 "에이전트 연결 설정" 탭에서 OpenCode / Cursor / Claude Desktop 설정을 복사해 붙여넣으세요.</li>
+      <li>배포본: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code></li>
+    </ol>
+    <p style="color:var(--muted);font-size:12px;margin-top:8px;">대시보드 URL: <span class="value" id="dashUrl">-</span></p>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>라이브 검색 & 본문 추출 테스트</h2>
+    <div class="row">
+      <input id="q" placeholder="검색어 입력..." style="flex:1;" />
+      <select id="engine">
+        <option value="auto">auto</option>
+        <option value="duckduckgo">duckduckgo</option>
+        <option value="bing">bing</option>
+        <option value="google">google</option>
+      </select>
+      <input id="limit" type="number" min="1" max="10" value="5" style="width:70px;" />
+      <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="fetchContent" /> 본문 포함</label>
+      <button onclick="doSearch()">검색 테스트</button>
+    </div>
+    <div id="searchResults"></div>
+    <div style="margin-top:12px;">
+      <div class="row">
+        <input id="fetchUrl" placeholder="https://example.com" style="flex:1;" />
+        <button onclick="doFetch()" class="secondary">본문 추출</button>
+      </div>
+      <div id="fetchResult"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>실시간 요청 로그 뷰어</h2>
+    <div class="logbox" id="logbox"></div>
+  </div>
+</div>
+<div class="toast" id="toast">복사됨</div>
+
+<script>
+  let port = location.port || '3847';
+  const base = '';
+  function apiUrl(p){ return base + p; }
+
+  async function refreshStatus(){
+    try {
+      const r = await fetch(apiUrl('/api/status'));
+      const d = await r.json();
+      document.getElementById('portVal').textContent = d.port;
+      document.getElementById('pidVal').textContent = d.pid;
+      document.getElementById('browserVal').textContent = d.browser.displayName + (d.browser.detected ? '' : ' (미감지)');
+      document.getElementById('browserPathVal').textContent = d.browser.path || '-';
+      document.getElementById('hitRateVal').textContent = (d.cache.hitRate*100).toFixed(1) + '%';
+      document.getElementById('cacheSizeVal').textContent = d.cache.size;
+      document.getElementById('dashUrl').textContent = 'http://127.0.0.1:' + d.port + '/';
+      var sp = document.getElementById('skillPort'); if (sp) sp.textContent = d.port;
+      port = d.port;
+      buildConfigs(d.port);
+    } catch(e){ console.error(e); }
+  }
+
+  function buildConfigs(p){
+    const url = 'http://127.0.0.1:' + p + '/mcp';
+    document.getElementById('cfg-skill').value =
+      'set up http://127.0.0.1:' + p + '/SKILL.md';
+    document.getElementById('cfg-opencode').value = JSON.stringify({
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "local-browser-search": {
+          "type": "remote",
+          "url": url,
+          "enabled": true
+        }
+      }
+    }, null, 2);
+    document.getElementById('cfg-cursor').value = JSON.stringify({
+      "mcpServers": {
+        "local-browser-search": {
+          "url": url
+        }
+      }
+    }, null, 2);
+    document.getElementById('cfg-stdio').value = JSON.stringify({
+      "mcpServers": {
+        "local-browser-search": {
+          "command": "node",
+          "args": ["dist/app.cjs", "--stdio"]
+        }
+      }
+    }, null, 2);
+  }
+
+  function copyText(id){
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.value).then(()=>showToast()).catch(()=>{ el.select(); document.execCommand('copy'); showToast(); });
+  }
+  function showToast(){ const t=document.getElementById('toast'); t.style.display='block'; setTimeout(()=>t.style.display='none',1500); }
+
+  async function doSearch(){
+    const q = document.getElementById('q').value.trim();
+    if(!q) return;
+    const engine = document.getElementById('engine').value;
+    const limit = Number(document.getElementById('limit').value) || 5;
+    const fetchContent = document.getElementById('fetchContent').checked;
+    const out = document.getElementById('searchResults');
+    out.innerHTML = '검색 중...';
+    try {
+      const r = await fetch(apiUrl('/api/search'), {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ query:q, limit, engine, fetchContent })
+      });
+      const d = await r.json();
+      if(d.error){ out.textContent = d.error; return; }
+      out.innerHTML = '';
+      (d.results||[]).forEach(item=>{
+        const div = document.createElement('div');
+        div.className='result';
+        div.innerHTML = '<div class="title"><a href="'+item.url+'" target="_blank" rel="noopener">'+escapeHtml(item.title)+'</a></div>'
+          + '<div class="snippet">'+escapeHtml(item.snippet||'')+'</div>'
+          + '<div style="font-size:11px;color:var(--muted);margin-top:4px;">'+escapeHtml(item.url)+' ['+item.engine+']</div>'
+          + (item.content ? '<pre style="margin-top:6px;font-size:12px;color:#cbd5e1;max-height:200px;overflow:auto;">'+escapeHtml(item.content.slice(0,1200))+'</pre>' : '');
+        out.appendChild(div);
+      });
+      if(!d.results || !d.results.length) out.textContent = '결과 없음';
+    } catch(e){ out.textContent = String(e); }
+  }
+
+  async function doFetch(){
+    const url = document.getElementById('fetchUrl').value.trim();
+    if(!url) return;
+    const out = document.getElementById('fetchResult');
+    out.innerHTML = '추출 중...';
+    try {
+      const r = await fetch(apiUrl('/api/fetch'), {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ url, maxLength: 8000 })
+      });
+      const d = await r.json();
+      if(d.error){ out.textContent = d.error; return; }
+      out.innerHTML = '<div class="result"><div class="title">'+escapeHtml(d.title)+'</div><pre style="max-height:400px;overflow:auto;">'+escapeHtml((d.markdown||'').slice(0,4000))+'</pre></div>';
+    } catch(e){ out.textContent = String(e); }
+  }
+
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('pane-'+t.dataset.tab).classList.add('active');
+    });
+  });
+
+  // logs polling
+  let lastTs = '';
+  async function pollLogs(){
+    try {
+      const r = await fetch(apiUrl('/api/logs?limit=50'+(lastTs?'&since='+encodeURIComponent(lastTs):'')));
+      const d = await r.json();
+      const box = document.getElementById('logbox');
+      (d.logs||[]).forEach(l=>{
+        const div = document.createElement('div');
+        div.className = 'logline ' + l.level;
+        div.textContent = '['+l.ts+'] ['+l.level.toUpperCase()+'] ' + l.message + (l.meta? ' '+JSON.stringify(l.meta):'');
+        box.appendChild(div);
+        lastTs = l.ts;
+      });
+      box.scrollTop = box.scrollHeight;
+    } catch(e){}
+  }
+
+  refreshStatus();
+  pollLogs();
+  setInterval(refreshStatus, 5000);
+  setInterval(pollLogs, 2000);
+</script>
+</body>
+</html>
