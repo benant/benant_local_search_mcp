@@ -7,8 +7,8 @@ import { logger } from './storage/logger';
 import { RUNTIME_FILE } from './search/browser-manager';
 
 function parseArgs(argv: string[]) {
-  const opts: { serve: boolean; stdio: boolean; stop: boolean; help: boolean; port?: number; noOpen: boolean; pass: string[] } = {
-    serve: false, stdio: false, stop: false, help: false, noOpen: false, pass: [],
+  const opts: { serve: boolean; stdio: boolean; stop: boolean; help: boolean; version: boolean; port?: number; noOpen: boolean; pass: string[] } = {
+    serve: false, stdio: false, stop: false, help: false, version: false, noOpen: false, pass: [],
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -16,6 +16,7 @@ function parseArgs(argv: string[]) {
     else if (a === '--stdio') opts.stdio = true;
     else if (a === 'stop') opts.stop = true;
     else if (a === '--help' || a === '-h') opts.help = true;
+    else if (a === '--version' || a === '-v') opts.version = true;
     else if (a === '--no-open') { opts.noOpen = true; opts.pass.push(a); }
     else if (a === '--port') {
       const v = argv[++i];
@@ -36,6 +37,7 @@ function printHelp() {
 Usage:
   benant_local_search_mcp                 Start server in background (daemon)
   benant_local_search_mcp stop             Stop the running server
+  benant_local_search_mcp --version       Show version
   benant_local_search_mcp --help          Show this help
   benant_local_search_mcp --stdio         Run as stdio MCP bridge (foreground)
   benant_local_search_mcp --serve         Run server in foreground (internal)
@@ -47,6 +49,17 @@ Examples:
   benant_local_search_mcp --no-open
   benant_local_search_mcp stop
 `);
+}
+
+function getVersion(): string {
+  try {
+    const pkgPath = path.join(__dirname, '..', 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+      return pkg.version;
+    }
+  } catch {}
+  return '1.1.0';
 }
 
 function readRuntime(): { port: number; pid: number } | null {
@@ -133,6 +146,7 @@ async function startDaemon(opts: ReturnType<typeof parseArgs>): Promise<void> {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { printHelp(); return; }
+  if (opts.version) { console.log(getVersion()); return; }
   if (opts.stop) { await stopServer(); return; }
   if (opts.stdio) { await runStdioBridge(); return; }
   if (opts.serve) {

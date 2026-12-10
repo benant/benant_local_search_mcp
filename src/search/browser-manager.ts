@@ -4,7 +4,7 @@ import path from 'node:path';
 import { chromium, Browser, BrowserContext, Page } from 'playwright-core';
 import { APP_DATA_DIR as LOG_APP_DATA_DIR } from '../storage/logger';
 
-export const APP_DATA_DIR = path.join(os.homedir(), '.local-browser-search-mcp');
+export const APP_DATA_DIR = path.join(os.homedir(), '.benant-local-search-mcp');
 export const STATE_FILE = path.join(APP_DATA_DIR, 'browser-state.json');
 export const RUNTIME_FILE = path.join(APP_DATA_DIR, 'runtime.json');
 

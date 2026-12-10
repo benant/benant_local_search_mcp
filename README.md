@@ -1,4 +1,4 @@
-# local-browser-search-mcp
+# benant-local-search-mcp
 
 > **Notice:** This tool is intended for **personal, low-volume use only**.
 > It scrapes public search engines (DuckDuckGo, Bing, Google) without their official APIs,
@@ -42,6 +42,18 @@ npm install -g .
 
 After that you can run `benant_local_search_mcp` from anywhere.
 
+## Troubleshooting
+
+If the MCP tools do not respond or the server is not running:
+
+1. Check server status: `GET http://127.0.0.1:3847/api/status`
+2. Start the server (daemon):
+   ```sh
+   benant_local_search_mcp            # or benant-local-search-mcp
+   ```
+   If you get `command not found`, see the **Installation** section.
+3. If the server is running but search fails, ensure **Google Chrome** or **Microsoft Edge** is installed.
+
 ### From release bundle (no build needed)
 
 Download the release archive from the GitHub Releases page, then:
@@ -57,6 +69,7 @@ benant_local_search_mcp --no-open  # no browser (headless/server)
 benant_local_search_mcp --port 3848
 benant_local_search_mcp --stdio    # stdio MCP bridge
 benant_local_search_mcp stop       # stop running server
+benant_local_search_mcp --version  # show version
 benant_local_search_mcp --help
 ```
 
@@ -70,7 +83,7 @@ OpenCode (`opencode.json`):
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "local-browser-search": {
+    "benant-local-search": {
       "type": "remote",
       "url": "http://127.0.0.1:3847/mcp",
       "enabled": true
@@ -83,7 +96,7 @@ Cursor / Claude Desktop (`mcp.json`):
 ```json
 {
   "mcpServers": {
-    "local-browser-search": {
+    "benant-local-search": {
       "url": "http://127.0.0.1:3847/mcp"
     }
   }
@@ -94,7 +107,7 @@ Stdio:
 ```json
 {
   "mcpServers": {
-    "local-browser-search": {
+    "benant-local-search": {
       "command": "benant_local_search_mcp",
       "args": ["--stdio"]
     }

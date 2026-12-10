@@ -28,12 +28,12 @@ function loadSkillMd(): string {
   }
   // embedded fallback
   return `---
-name: local-browser-search-mcp
+name: benant-local-search-mcp
 version: 1.0.0
 description: Local, API-key-free web search MCP server.
 ---
 
-# local-browser-search-mcp
+# benant-local-search-mcp
 
 Run: npm start (default port 3847). MCP endpoint: http://127.0.0.1:3847/mcp
 Tools: web_search, fetch_page.

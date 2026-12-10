@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-export const APP_DATA_DIR = path.join(os.homedir(), '.local-browser-search-mcp');
+export const APP_DATA_DIR = path.join(os.homedir(), '.benant-local-search-mcp');
 export const LOG_DIR = path.join(APP_DATA_DIR, 'log');
 export const LOG_FILE = path.join(LOG_DIR, 'app.log');
 

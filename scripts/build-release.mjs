@@ -27,8 +27,8 @@ if (fs.existsSync(workerSrc)) copy(workerSrc, workerDist);
 rmrf(release);
 mkdirp(release);
 
-const winDir = path.join(release, 'windows', 'local-browser-search-mcp-win');
-const linuxDir = path.join(release, 'ubuntu', 'local-browser-search-mcp-linux');
+const winDir = path.join(release, 'windows', 'benant-local-search-mcp-win');
+const linuxDir = path.join(release, 'ubuntu', 'benant-local-search-mcp-linux');
 mkdirp(winDir); mkdirp(linuxDir);
 
 const appCjs = path.join(root, 'dist', 'app.cjs');
@@ -85,7 +85,7 @@ wscript "%TEMP%\\run-search-mcp.vbs"
 echo Background launcher created. Add the VBS to Startup folder for auto-start.
 pause
 `);
-fs.writeFileSync(path.join(winDir, '사용법_WINDOWS.txt'), `local-browser-search-mcp (Windows)
+fs.writeFileSync(path.join(winDir, '사용법_WINDOWS.txt'), `benant-local-search-mcp (Windows)
 
 1. Node.js v20+ 설치: https://nodejs.org/
 2. start-search-mcp.bat 더블클릭 실행.
@@ -116,9 +116,9 @@ set -e
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 SERVICE_DIR="$HOME/.config/systemd/user"
 mkdir -p "$SERVICE_DIR"
-cat > "$SERVICE_DIR/local-browser-search-mcp.service" <<EOF
+cat > "$SERVICE_DIR/benant-local-search-mcp.service" <<EOF
 [Unit]
-Description=local-browser-search-mcp
+Description=benant-local-search-mcp
 After=network.target
 
 [Service]
@@ -131,13 +131,13 @@ Restart=on-failure
 WantedBy=default.target
 EOF
 systemctl --user daemon-reload
-systemctl --user enable local-browser-search-mcp.service
-echo "Installed. Start with: systemctl --user start local-browser-search-mcp.service"
+systemctl --user enable benant-local-search-mcp.service
+echo "Installed. Start with: systemctl --user start benant-local-search-mcp.service"
 `;
 fs.writeFileSync(path.join(linuxDir, 'install-systemd.sh'), systemd);
 try { fs.chmodSync(path.join(linuxDir, 'install-systemd.sh'), 0o755); } catch {}
 
-fs.writeFileSync(path.join(linuxDir, '사용법_UBUNTU.txt'), `local-browser-search-mcp (Ubuntu)
+fs.writeFileSync(path.join(linuxDir, '사용법_UBUNTU.txt'), `benant-local-search-mcp (Ubuntu)
 
 1. Node.js v20+ 설치: sudo apt install nodejs npm
 2. chmod +x start-search-mcp.sh && ./start-search-mcp.sh
@@ -153,14 +153,14 @@ CLI 옵션:
 
 // archives (best effort)
 try {
-  execSync(`cd "${path.join(release, 'windows')}" && zip -r ../local-browser-search-mcp-windows.zip local-browser-search-mcp-win`, { stdio: 'ignore' });
+  execSync(`cd "${path.join(release, 'windows')}" && zip -r ../benant-local-search-mcp-windows.zip benant-local-search-mcp-win`, { stdio: 'ignore' });
 } catch {
   try {
-    execSync(`powershell -Command "Compress-Archive -Path '${path.join(release, 'windows', 'local-browser-search-mcp-win')}' -DestinationPath '${path.join(release, 'local-browser-search-mcp-windows.zip')}' -Force"`, { stdio: 'ignore' });
+    execSync(`powershell -Command "Compress-Archive -Path '${path.join(release, 'windows', 'benant-local-search-mcp-win')}' -DestinationPath '${path.join(release, 'benant-local-search-mcp-windows.zip')}' -Force"`, { stdio: 'ignore' });
   } catch {}
 }
 try {
-  execSync(`cd "${path.join(release, 'ubuntu')}" && tar -czf ../local-browser-search-mcp-ubuntu.tar.gz local-browser-search-mcp-linux`, { stdio: 'ignore' });
+  execSync(`cd "${path.join(release, 'ubuntu')}" && tar -czf ../benant-local-search-mcp-ubuntu.tar.gz benant-local-search-mcp-linux`, { stdio: 'ignore' });
 } catch {}
 
 console.log('Release build complete.');

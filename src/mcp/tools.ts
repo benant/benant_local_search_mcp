@@ -7,7 +7,7 @@ import { logger } from '../storage/logger';
 
 export function createMcpServer(): McpServer {
   const server = new McpServer({
-    name: 'local-browser-search-mcp',
+    name: 'benant-local-search-mcp',
     version: '1.0.0',
   });
 

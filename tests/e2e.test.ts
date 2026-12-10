@@ -41,7 +41,7 @@ describe('HTTP server', () => {
     const res = await fetch(`http://127.0.0.1:${PORT}/`);
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('local-browser-search-mcp');
+    expect(html).toContain('benant-local-search-mcp');
     expect(html).toContain('opencode.json');
     expect(html).toContain('검색 테스트');
     expect(html).toContain('실시간');
