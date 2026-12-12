@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
   .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
-  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
   h1 { margin:0; font-size:22px; }
   .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#064e3b; color:#6ee7b7; font-size:13px; font-weight:600; }
   .badge .dot { width:8px; height:8px; border-radius:50%; background:#22c55e; }
@@ -22,6 +22,8 @@
   .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
   .card h2 { margin:0 0 12px; font-size:16px; color:var(--accent); }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .row select { width:auto; min-width:110px; }
+  .row label { white-space:nowrap; }
   .label { color:var(--muted); font-size:13px; min-width:90px; }
   .value { font-family:monospace; font-size:13px; word-break:break-all; }
   button { background:var(--accent); color:#0f172a; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
@@ -29,7 +31,7 @@
   button:hover { opacity:0.9; }
   textarea, input, select { width:100%; background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-family:monospace; font-size:13px; }
   textarea { min-height:140px; resize:vertical; }
-  .tabs { display:flex; gap:4px; margin-bottom:8px; }
+  .tabs { display:flex; gap:4px; margin-bottom:8px; flex-wrap:wrap; }
   .tab { padding:6px 12px; border-radius:6px; cursor:pointer; background:var(--border); color:var(--text); font-size:13px; }
   .tab.active { background:var(--accent); color:#0f172a; }
   .tabpane { display:none; }
@@ -57,8 +59,7 @@
       <div style="color:var(--muted);font-size:13px;margin-top:4px;"><span data-i18n="sub">Local web-search MCP server</span> · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);" data-i18n="github">GitHub repository ↗</a></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
-      <select id="langSelect" style="font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
-        <option value="auto">🌐 Auto</option>
+      <select id="langSelect" title="Language" style="width:120px;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
         <option value="en">English</option>
         <option value="ko">한국어</option>
         <option value="es">Español</option>
@@ -80,17 +81,19 @@
         <div class="label" data-i18n="disk">Disk usage</div><div class="value" id="cacheDiskVal">-</div>
       </div>
       <h2 style="margin-top:16px;" data-i18n="hCache">Cache settings</h2>
-      <div class="row">
-        <label style="font-size:13px;color:var(--muted);" data-i18n="maxEntries">Max entries</label>
-        <input id="maxEntries" type="number" min="10" step="10" style="width:110px;" />
-        <label style="font-size:13px;color:var(--muted);" data-i18n="ttl">Lifetime</label>
-        <select id="ttlSelect" style="width:110px;">
+      <div class="row" style="gap:10px 14px;">
+        <label class="label" data-i18n="maxEntries">Max entries</label>
+        <input id="maxEntries" type="number" min="10" step="10" style="width:100px;" />
+        <label class="label" data-i18n="ttl">Lifetime</label>
+        <select id="ttlSelect" style="width:120px;">
           <option value="10" data-i18n="ttl10m">10 min</option>
           <option value="60" data-i18n="ttl1h">1 hour</option>
           <option value="360" data-i18n="ttl6h">6 hours</option>
           <option value="1440" data-i18n="ttl1d">1 day</option>
           <option value="10080" data-i18n="ttl1w">1 week</option>
         </select>
+      </div>
+      <div class="row" style="margin-top:2px;">
         <button onclick="saveCacheSettings()" data-i18n="save">Save</button>
         <button onclick="clearCache()" class="secondary" data-i18n="clear">Clear cache</button>
       </div>
@@ -292,6 +295,7 @@
   const stored = localStorage.getItem('lang');
   const langParam = new URLSearchParams(location.search).get('lang');
   let lang = ['en','ko','es'].includes(langParam || '') ? langParam : (['en','ko','es'].includes(stored || '') ? stored : detectLang());
+  document.documentElement.lang = lang;
   const T = (k) => (i18n[lang] && i18n[lang][k]) || i18n.en[k] || k;
   function applyI18n(){
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = T(el.getAttribute('data-i18n')); });
@@ -299,11 +303,11 @@
   }
   applyI18n();
   const langSelect = document.getElementById('langSelect');
-  langSelect.value = ['en','ko','es'].includes(langParam || '') ? langParam : (['en','ko','es'].includes(stored || '') ? stored : 'auto');
+  langSelect.value = lang; // the select always shows the language currently in use
   langSelect.addEventListener('change', () => {
-    const v = langSelect.value;
-    if (v === 'auto') localStorage.removeItem('lang'); else localStorage.setItem('lang', v);
-    lang = v === 'auto' ? detectLang() : v;
+    lang = langSelect.value;
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
     applyI18n();
     refreshStatus(); // re-render dynamic strings (browser info) in the new language
   });

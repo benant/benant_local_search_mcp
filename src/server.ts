@@ -30,7 +30,7 @@ function loadSkillMd(): string {
   // embedded fallback
   return `---
 name: benant-local-search-mcp
-version: 1.7.0
+version: 1.7.1
 description: Local, API-key-free web search MCP server.
 ---
 
