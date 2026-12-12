@@ -69,6 +69,7 @@
         <div class="label">브라우저 경로</div><div class="value" id="browserPathVal">-</div>
         <div class="label">캐시 히트율</div><div class="value" id="hitRateVal">-</div>
         <div class="label">캐시 항목</div><div class="value" id="cacheSizeVal">-</div>
+        <div class="label">디스크 사용량</div><div class="value" id="cacheDiskVal">-</div>
       </div>
       <h2 style="margin-top:16px;">캐시 설정</h2>
       <div class="row">
@@ -182,6 +183,9 @@
       document.getElementById('browserPathVal').textContent = d.browser.path || 'Chrome/Edge 미설치. 설치: https://www.google.com/chrome/';
       document.getElementById('hitRateVal').textContent = (d.cache.hitRate*100).toFixed(1) + '%';
       document.getElementById('cacheSizeVal').textContent = d.cache.size;
+      const b = d.cache.diskBytes || 0;
+      document.getElementById('cacheDiskVal').textContent =
+        b >= 1048576 ? (b/1048576).toFixed(1) + ' MB' : b >= 1024 ? (b/1024).toFixed(1) + ' KB' : b + ' B';
       document.getElementById('dashUrl').textContent = 'http://127.0.0.1:' + d.port + '/';
       var sp = document.getElementById('skillPort'); if (sp) sp.textContent = d.port;
       port = d.port;

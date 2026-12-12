@@ -30,7 +30,7 @@ function loadSkillMd(): string {
   // embedded fallback
   return `---
 name: benant-local-search-mcp
-version: 1.4.0
+version: 1.5.0
 description: Local, API-key-free web search MCP server.
 ---
 
@@ -164,6 +164,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
         hitRate: cache.hitRate(),
         maxEntries: cache.getMaxEntries(),
         ttlMinutes: cache.getTtlMinutes(),
+        diskBytes: cache.diskUsage(),
       },
     });
   });

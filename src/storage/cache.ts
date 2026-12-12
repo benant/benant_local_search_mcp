@@ -153,6 +153,23 @@ export class FileCache {
     }
   }
 
+  /** Total size in bytes of the cached files on disk. */
+  diskUsage(): number {
+    let total = 0;
+    let files: string[];
+    try {
+      files = fs.readdirSync(CACHE_DIR).filter((f) => f.endsWith('.json'));
+    } catch {
+      return 0;
+    }
+    for (const f of files) {
+      try {
+        total += fs.statSync(path.join(CACHE_DIR, f)).size;
+      } catch {}
+    }
+    return total;
+  }
+
   stats(): CacheStats {
     return { hits, misses, size: this.size() };
   }

@@ -83,17 +83,19 @@ export async function runCache(args: string[]): Promise<void> {
     const res = await fetch(`http://127.0.0.1:${port}/api/status`);
     if (!res.ok) throw new Error(`server returned ${res.status}`);
     return (await res.json()) as {
-      cache: { hits: number; misses: number; size: number; hitRate: number; maxEntries: number; ttlMinutes: number };
+      cache: { hits: number; misses: number; size: number; hitRate: number; maxEntries: number; ttlMinutes: number; diskBytes: number };
     };
   });
   const fmtTtl = (m: number) => (m % 1440 === 0 && m >= 1440 ? `${m / 1440}d` : m % 60 === 0 && m >= 60 ? `${m / 60}h` : `${m}m`);
+  const fmtBytes = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : b >= 1024 ? `${(b / 1024).toFixed(1)} KB` : `${b} B`);
   if (status) {
     const c = status.cache;
-    console.log(`Cache: ${c.size} entries (max ${c.maxEntries}), lifetime ${fmtTtl(c.ttlMinutes)}, hit rate ${(c.hitRate * 100).toFixed(1)}% (${c.hits} hits / ${c.misses} misses)`);
+    console.log(`Cache: ${c.size} entries (max ${c.maxEntries}), lifetime ${fmtTtl(c.ttlMinutes)}, disk ${fmtBytes(c.diskBytes)}`);
+    console.log(`Hit rate: ${(c.hitRate * 100).toFixed(1)}% (${c.hits} hits / ${c.misses} misses)`);
     console.log(`Server is running; changes via 'cache <n>' / 'cache --ttl <dur>' apply live.`);
   } else {
     const cfg = loadConfig();
     const size = cache.stats().size;
-    console.log(`Cache: ${size} entries (max ${cfg.cache.maxEntries}), lifetime ${fmtTtl(cfg.cache.ttlMinutes)}, server not running.`);
+    console.log(`Cache: ${size} entries (max ${cfg.cache.maxEntries}), lifetime ${fmtTtl(cfg.cache.ttlMinutes)}, disk ${fmtBytes(cache.diskUsage())}, server not running.`);
   }
 }

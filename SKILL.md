@@ -1,6 +1,6 @@
 ---
 name: benant-local-search-mcp
-version: 1.4.0
+version: 1.5.0
 description: >
   Local, API-key-free web search MCP server using the system Chrome/Edge browser.
   Provides web_search and fetch_page tools via Streamable HTTP (/mcp) or stdio.
