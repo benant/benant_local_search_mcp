@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { APP_DATA_DIR } from './logger';
+import { clampMaxEntries, CACHE_DEFAULT_ENTRIES, loadConfig } from './config';
 
 export const CACHE_DIR = path.join(APP_DATA_DIR, 'cache');
 
@@ -24,7 +25,43 @@ function keyFile(key: string): string {
 }
 
 export class FileCache {
-  constructor(private defaultTtlMs = 10 * 60 * 1000) {}
+  constructor(
+    private defaultTtlMs = 10 * 60 * 1000,
+    private maxEntries = CACHE_DEFAULT_ENTRIES
+  ) {}
+
+  getMaxEntries(): number {
+    return this.maxEntries;
+  }
+
+  setMaxEntries(n: number): void {
+    this.maxEntries = clampMaxEntries(n);
+    this.enforceLimit();
+  }
+
+  /** Evict oldest entries (by file mtime) while over the configured limit. */
+  private enforceLimit(): void {
+    let files: string[];
+    try {
+      files = fs.readdirSync(CACHE_DIR).filter((f) => f.endsWith('.json'));
+    } catch {
+      return;
+    }
+    const over = files.length - this.maxEntries;
+    if (over <= 0) return;
+    const withMtime = files
+      .map((f) => {
+        try {
+          return { f, m: fs.statSync(path.join(CACHE_DIR, f)).mtimeMs };
+        } catch {
+          return { f, m: 0 };
+        }
+      })
+      .sort((a, b) => a.m - b.m);
+    for (let i = 0; i < over; i++) {
+      try { fs.unlinkSync(path.join(CACHE_DIR, withMtime[i].f)); } catch {}
+    }
+  }
 
   get<T = any>(key: string): T | null {
     ensureDir();
@@ -61,6 +98,7 @@ export class FileCache {
     try {
       fs.writeFileSync(f, JSON.stringify(obj), 'utf8');
     } catch {}
+    this.enforceLimit();
   }
 
   delete(key: string): void {
@@ -101,7 +139,7 @@ export class FileCache {
   }
 }
 
-export const cache = new FileCache();
+export const cache = new FileCache(10 * 60 * 1000, clampMaxEntries(loadConfig().cache.maxEntries));
 export function resetCacheStats(): void {
   hits = 0;
   misses = 0;

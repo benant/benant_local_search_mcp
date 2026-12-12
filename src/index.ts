@@ -4,6 +4,7 @@ import { startServer } from './server';
 import { runStdioBridge } from './mcp/stdio-bridge';
 import { stopServer, startDaemon } from './daemon';
 import { runUpdate } from './update';
+import { runCache } from './cache-cli';
 import { logger } from './storage/logger';
 
 function parseArgs(argv: string[]) {
@@ -41,6 +42,9 @@ Usage:
   benant_local_search_mcp stop             Stop the running server
   benant_local_search_mcp update           Update from git, rebuild, restart server
   benant_local_search_mcp update --check   Check for updates without applying
+  benant_local_search_mcp cache            Show cache status
+  benant_local_search_mcp cache <n>        Set max cache entries
+  benant_local_search_mcp cache --clear    Clear the cache
   benant_local_search_mcp --version       Show version
   benant_local_search_mcp --help          Show this help
   benant_local_search_mcp --stdio         Run as stdio MCP bridge (foreground)
@@ -53,6 +57,7 @@ Examples:
   benant_local_search_mcp --no-open
   benant_local_search_mcp stop
   benant_local_search_mcp update --check
+  benant_local_search_mcp cache 500
 `);
 }
 
@@ -67,10 +72,14 @@ function getVersion(): string {
       }
     }
   } catch {}
-  return '1.2.0';
+  return '1.3.0';
 }
 
 async function main() {
+  if (process.argv[2] === 'cache') {
+    await runCache(process.argv.slice(3));
+    return;
+  }
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { printHelp(); return; }
   if (opts.version) { console.log(getVersion()); return; }

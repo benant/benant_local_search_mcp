@@ -8,6 +8,7 @@ import { searchWeb } from './search/engines';
 import { fetchPage } from './search/page-extractor';
 import { browserManager, RUNTIME_FILE } from './search/browser-manager';
 import { cache } from './storage/cache';
+import { saveConfig } from './storage/config';
 import { logger, getLogs } from './storage/logger';
 
 export interface ServerOptions {
@@ -29,7 +30,7 @@ function loadSkillMd(): string {
   // embedded fallback
   return `---
 name: benant-local-search-mcp
-version: 1.1.1
+version: 1.3.0
 description: Local, API-key-free web search MCP server.
 ---
 
@@ -121,15 +122,21 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
-  // MCP transport
-  const mcpServer = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: () => Math.random().toString(36).slice(2),
-  });
-  await mcpServer.connect(transport);
-
+  // MCP transport — stateless: fresh server+transport per request, no session tracking
   app.all('/mcp', async (req, res) => {
     try {
+      if (req.method === 'DELETE') {
+        res.status(200).json({});
+        return;
+      }
+      const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: undefined,
+      });
+      const mcpServer = createMcpServer();
+      res.on('close', () => {
+        transport.close();
+      });
+      await mcpServer.connect(transport);
       await transport.handleRequest(req, res, req.body);
     } catch (e) {
       logger.error('MCP request error', { error: String(e) });
@@ -155,8 +162,37 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
         misses: cache.stats().misses,
         size: cache.stats().size,
         hitRate: cache.hitRate(),
+        maxEntries: cache.getMaxEntries(),
       },
     });
+  });
+
+  app.get('/api/config', (_req, res) => {
+    res.json({ cache: { maxEntries: cache.getMaxEntries() } });
+  });
+
+  app.post('/api/config', (req, res) => {
+    const body: unknown = req.body || {};
+    if (body && typeof body === 'object' && 'cache' in body) {
+      const c = body.cache; // unknown after `in` narrowing
+      if (!c || typeof c !== 'object' || !('maxEntries' in c)) {
+        res.status(400).json({ error: 'cache.maxEntries (number) is required' });
+        return;
+      }
+      const v = c.maxEntries; // unknown after `in` narrowing
+      if (typeof v !== 'number') {
+        res.status(400).json({ error: 'cache.maxEntries (number) is required' });
+        return;
+      }
+      cache.setMaxEntries(v);
+    }
+    saveConfig({ cache: { maxEntries: cache.getMaxEntries() } });
+    res.json({ cache: { maxEntries: cache.getMaxEntries() } });
+  });
+
+  app.post('/api/cache/clear', (_req, res) => {
+    cache.clear();
+    res.json({ ok: true, size: cache.stats().size });
   });
 
   app.post('/api/search', async (req, res) => {

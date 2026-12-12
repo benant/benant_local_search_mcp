@@ -70,6 +70,14 @@
         <div class="label">캐시 히트율</div><div class="value" id="hitRateVal">-</div>
         <div class="label">캐시 항목</div><div class="value" id="cacheSizeVal">-</div>
       </div>
+      <h2 style="margin-top:16px;">캐시 설정</h2>
+      <div class="row">
+        <label style="font-size:13px;color:var(--muted);">최대 항목 수</label>
+        <input id="maxEntries" type="number" min="10" step="10" style="width:110px;" />
+        <button onclick="saveMaxEntries()">저장</button>
+        <button onclick="clearCache()" class="secondary">캐시 비우기</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px;">한도 초과 시 가장 오래된 항목부터 삭제됩니다. CLI: <code>benant_local_search_mcp cache &lt;n&gt;</code></p>
     </div>
 
     <div class="card">
@@ -211,7 +219,7 @@
     const el = document.getElementById(id);
     navigator.clipboard.writeText(el.value).then(()=>showToast()).catch(()=>{ el.select(); document.execCommand('copy'); showToast(); });
   }
-  function showToast(){ const t=document.getElementById('toast'); t.style.display='block'; setTimeout(()=>t.style.display='none',1500); }
+  function showToast(msg){ const t=document.getElementById('toast'); if(msg) t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',1500); }
 
   async function doSearch(){
     const q = document.getElementById('q').value.trim();
@@ -288,7 +296,38 @@
     } catch(e){}
   }
 
+  async function loadConfig(){
+    try {
+      const r = await fetch(apiUrl('/api/config'));
+      const d = await r.json();
+      document.getElementById('maxEntries').value = d.cache.maxEntries;
+    } catch(e){}
+  }
+  async function saveMaxEntries(){
+    const n = Number(document.getElementById('maxEntries').value);
+    if (!n || n < 10) { showToast('10 이상의 숫자를 입력하세요'); return; }
+    try {
+      const r = await fetch(apiUrl('/api/config'), {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ cache: { maxEntries: n } })
+      });
+      const d = await r.json();
+      if (d.error) { showToast(d.error); return; }
+      document.getElementById('maxEntries').value = d.cache.maxEntries;
+      showToast('캐시 최대 항목 수: ' + d.cache.maxEntries);
+      refreshStatus();
+    } catch(e){ showToast(String(e)); }
+  }
+  async function clearCache(){
+    try {
+      await fetch(apiUrl('/api/cache/clear'), { method:'POST' });
+      showToast('캐시를 비웠습니다');
+      refreshStatus();
+    } catch(e){ showToast(String(e)); }
+  }
+
   refreshStatus();
+  loadConfig();
   pollLogs();
   setInterval(refreshStatus, 5000);
   setInterval(pollLogs, 2000);

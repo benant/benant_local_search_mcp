@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { clampMaxEntries } from '../src/storage/config';
 import { FileCache } from '../src/storage/cache';
 import { detectSystemBrowser } from '../src/search/browser-manager';
 import { extractFromHtml } from '../src/search/page-extractor';
@@ -35,6 +36,36 @@ describe('FileCache', () => {
     const s = cache.stats();
     expect(s.hits).toBeGreaterThanOrEqual(1);
     expect(s.misses).toBeGreaterThanOrEqual(1);
+  });
+  it('evicts oldest entries when over maxEntries', async () => {
+    cache.clear();
+    const c = new FileCache(60000, 2);
+    c.set('old', 1);
+    await new Promise((r) => setTimeout(r, 20));
+    c.set('mid', 2);
+    await new Promise((r) => setTimeout(r, 20));
+    c.set('new', 3);
+    expect(c.stats().size).toBe(2);
+    expect(c.get('old')).toBeNull();
+    expect(c.get('new')).toBe(3);
+  });
+  it('shrinks immediately when maxEntries is lowered', () => {
+    cache.clear();
+    const c = new FileCache(60000, 50); // min clamp is 10, so write 12 and lower to 10
+    for (let i = 0; i < 12; i++) c.set(`k${i}`, i);
+    expect(c.stats().size).toBe(12);
+    c.setMaxEntries(10);
+    expect(c.stats().size).toBe(10);
+    expect(c.get('k11')).not.toBeNull(); // newest always survives
+  });
+});
+
+describe('clampMaxEntries', () => {
+  it('clamps to bounds and defaults on invalid input', () => {
+    expect(clampMaxEntries(5)).toBe(10);
+    expect(clampMaxEntries(999999)).toBe(100000);
+    expect(clampMaxEntries('abc')).toBe(500);
+    expect(clampMaxEntries(1234)).toBe(1234);
   });
 });
 

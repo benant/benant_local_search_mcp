@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { searchWeb, type EngineName } from '../search/engines';
@@ -5,10 +7,21 @@ import { fetchPage } from '../search/page-extractor';
 import { cache } from '../storage/cache';
 import { logger } from '../storage/logger';
 
+function getVersion(): string {
+  try {
+    const pkg: unknown = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+    if (pkg && typeof pkg === 'object' && 'version' in pkg) {
+      const v = pkg.version; // unknown after `in` narrowing
+      if (typeof v === 'string') return v;
+    }
+  } catch {}
+  return '1.3.0';
+}
+
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: 'benant-local-search-mcp',
-    version: '1.0.0',
+    version: getVersion(),
   });
 
   server.tool(
