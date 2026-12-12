@@ -57,7 +57,7 @@
   <header>
     <div>
       <h1>benant-local-search-mcp</h1>
-      <div style="color:var(--muted);font-size:13px;margin-top:4px;"><span data-i18n="sub">Local web-search MCP server</span> · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);" data-i18n="github">GitHub repository ↗</a></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;"><span data-i18n="sub">Local web-search MCP server</span> · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);" data-i18n="github">GitHub repository ↗</a> · <span style="font-family:monospace;" id="verVal">v-</span></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <select id="langSelect" title="Language" style="width:120px;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
@@ -333,6 +333,7 @@
       document.getElementById('cacheDiskVal').textContent =
         b >= 1048576 ? (b/1048576).toFixed(1) + ' MB' : b >= 1024 ? (b/1024).toFixed(1) + ' KB' : b + ' B';
       document.getElementById('dashUrl').textContent = 'http://127.0.0.1:' + d.port + '/';
+      document.getElementById('verVal').textContent = 'v' + d.version;
       var sp = document.getElementById('skillPort'); if (sp) sp.textContent = d.port;
       port = d.port;
       buildConfigs(d.port);

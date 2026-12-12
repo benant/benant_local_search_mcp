@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { createMcpServer } from './mcp/tools';
+import { createMcpServer, getVersion } from './mcp/tools';
 import { searchWeb } from './search/engines';
 import { fetchPage } from './search/page-extractor';
 import { browserManager, RUNTIME_FILE } from './search/browser-manager';
@@ -30,7 +30,7 @@ function loadSkillMd(): string {
   // embedded fallback
   return `---
 name: benant-local-search-mcp
-version: 1.7.2
+version: 1.8.0
 description: Local, API-key-free web search MCP server.
 ---
 
@@ -149,6 +149,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
     const browserPath = browserManager.getExecutablePath();
     res.json({
       status: 'online',
+      version: getVersion(),
       port,
       pid: process.pid,
       uptime: process.uptime(),

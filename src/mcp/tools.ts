@@ -7,7 +7,7 @@ import { fetchPage } from '../search/page-extractor';
 import { cache } from '../storage/cache';
 import { logger } from '../storage/logger';
 
-function getVersion(): string {
+export function getVersion(): string {
   try {
     const pkg: unknown = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
     if (pkg && typeof pkg === 'object' && 'version' in pkg) {
@@ -15,7 +15,7 @@ function getVersion(): string {
       if (typeof v === 'string') return v;
     }
   } catch {}
-  return '1.7.2';
+  return '1.8.0';
 }
 
 export function createMcpServer(): McpServer {
