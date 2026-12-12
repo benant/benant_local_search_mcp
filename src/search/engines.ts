@@ -153,17 +153,25 @@ export async function searchWeb(
   engine: EngineName = 'auto'
 ): Promise<SearchResultItem[]> {
   const lim = Math.min(Math.max(1, limit), 10);
+  // Track URLs already returned to avoid duplicates across the fallback chain.
+  const seen = new Set<string>();
   if (engine && engine !== 'auto') {
     if (engine === 'duckduckgo') return searchDuckDuckGo(query, lim);
     if (engine === 'bing') return searchBing(query, lim);
     if (engine === 'google') return searchGoogle(query, lim);
   }
-  // auto fallback chain: DDG -> Bing -> Google
+  // auto fallback chain: DDG -> Bing -> Google, skipping duplicate URLs
   const errors: string[] = [];
   for (const fn of [searchDuckDuckGo, searchBing, searchGoogle]) {
     try {
       const res = await fn(query, lim);
-      if (res && res.length > 0) return res;
+      // Filter out results whose URL has already been seen.
+      const filtered = res.filter((it) => {
+        if (seen.has(it.url)) return false;
+        seen.add(it.url);
+        return true;
+      });
+      if (filtered && filtered.length > 0) return filtered;
     } catch (e) {
       errors.push(e instanceof Error ? e.message : String(e));
     }
