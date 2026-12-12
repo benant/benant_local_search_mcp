@@ -1,6 +1,6 @@
 ---
 name: benant-local-search-mcp
-version: 1.1.1
+version: 1.2.0
 description: >
   Local, API-key-free web search MCP server using the system Chrome/Edge browser.
   Provides web_search and fetch_page tools via Streamable HTTP (/mcp) or stdio.
@@ -32,6 +32,7 @@ MCP 도구(`web_search`, `fetch_page`) 호출이 실패하거나 응답이 없�
 ### 서버 제어 명령어
 - `benant_local_search_mcp` — 서버 시작(백그라운드, 이미 실행 중이면 상태만 출력)
 - `benant_local_search_mcp stop` — 실행 중인 서버 중지
+- `benant_local_search_mcp update` — git 저장소 설치를 최신으로 갱신(pull + build + 서버 재시작). `update --check`는 확인만 수행
 - `benant_local_search_mcp --port 3848` — 포트 지정(이 경우 MCP 설정의 URL 포트도 함께 변경)
 - `benant_local_search_mcp --stdio` — stdio 모드(전경 실행)
 - `benant_local_search_mcp --version` / `-v` — 버전 확인

@@ -69,6 +69,8 @@ benant_local_search_mcp --no-open  # no browser (headless/server)
 benant_local_search_mcp --port 3848
 benant_local_search_mcp --stdio    # stdio MCP bridge
 benant_local_search_mcp stop       # stop running server
+benant_local_search_mcp update            # git pull + rebuild + restart (git installs)
+benant_local_search_mcp update --check    # check only, no changes
 benant_local_search_mcp --version  # show version
 benant_local_search_mcp --help
 ```
