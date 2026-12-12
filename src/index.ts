@@ -73,7 +73,7 @@ function getVersion(): string {
       }
     }
   } catch {}
-  return '1.7.1';
+  return '1.7.2';
 }
 
 async function main() {

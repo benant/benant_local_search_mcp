@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>benant-local-search-mcp Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0f172a; --panel: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
@@ -81,10 +82,12 @@
         <div class="label" data-i18n="disk">Disk usage</div><div class="value" id="cacheDiskVal">-</div>
       </div>
       <h2 style="margin-top:16px;" data-i18n="hCache">Cache settings</h2>
-      <div class="row" style="gap:10px 14px;">
-        <label class="label" data-i18n="maxEntries">Max entries</label>
+      <div class="row">
+        <label class="label" for="maxEntries" data-i18n="maxEntries">Max entries</label>
         <input id="maxEntries" type="number" min="10" step="10" style="width:100px;" />
-        <label class="label" data-i18n="ttl">Lifetime</label>
+      </div>
+      <div class="row">
+        <label class="label" for="ttlSelect" data-i18n="ttl">Lifetime</label>
         <select id="ttlSelect" style="width:120px;">
           <option value="10" data-i18n="ttl10m">10 min</option>
           <option value="60" data-i18n="ttl1h">1 hour</option>
@@ -110,7 +113,7 @@
       </div>
       <div class="tabpane active" id="pane-skill">
         <p style="color:var(--muted);font-size:12px;" data-i18n="skillHint1">Easy install as an OpenCode skill</p>
-        <textarea id="cfg-skill" readonly></textarea>
+        <textarea id="cfg-skill" readonly aria-label="Skill setup one-liner"></textarea>
         <button onclick="copyText('cfg-skill')" data-i18n="copy">Copy</button>
         <p style="color:var(--muted);font-size:12px;margin-top:8px;" data-i18n="skillHint2">Simplest way: type the one-liner below into your AI agent chat.</p>
         <p style="font-family:monospace;font-size:13px;margin:6px 0;">set up http://127.0.0.1:<span id="skillPort">3847</span>/SKILL.md</p>
@@ -118,17 +121,17 @@
       </div>
       <div class="tabpane" id="pane-opencode">
         <p style="color:var(--muted);font-size:12px;">opencode.json</p>
-        <textarea id="cfg-opencode" readonly></textarea>
+        <textarea id="cfg-opencode" readonly aria-label="opencode.json"></textarea>
         <button onclick="copyText('cfg-opencode')" data-i18n="copy">Copy</button>
       </div>
       <div class="tabpane" id="pane-cursor">
         <p style="color:var(--muted);font-size:12px;">mcp.json (HTTP)</p>
-        <textarea id="cfg-cursor" readonly></textarea>
+        <textarea id="cfg-cursor" readonly aria-label="mcp.json (HTTP)"></textarea>
         <button onclick="copyText('cfg-cursor')" data-i18n="copy">Copy</button>
       </div>
       <div class="tabpane" id="pane-stdio">
         <p style="color:var(--muted);font-size:12px;">mcp.json (Stdio)</p>
-        <textarea id="cfg-stdio" readonly></textarea>
+        <textarea id="cfg-stdio" readonly aria-label="mcp.json (Stdio)"></textarea>
         <button onclick="copyText('cfg-stdio')" data-i18n="copy">Copy</button>
       </div>
     </div>
@@ -151,21 +154,21 @@
     <div class="card" style="margin-top:16px;">
       <h2 data-i18n="hTest">Live search & content extraction test</h2>
       <div class="row">
-        <input id="q" placeholder="Search keywords..." style="flex:1;" data-i18n-ph="qPh" />
-      <select id="engine">
+        <input id="q" placeholder="Search keywords..." style="flex:1;" data-i18n-ph="qPh" data-i18n-aria="qAria" />
+      <select id="engine" data-i18n-aria="engineAria">
         <option value="auto">auto</option>
         <option value="duckduckgo">duckduckgo</option>
         <option value="bing">bing</option>
         <option value="google">google</option>
       </select>
-      <input id="limit" type="number" min="1" max="10" value="5" style="width:70px;" />
+      <input id="limit" type="number" min="1" max="10" value="5" style="width:70px;" data-i18n-aria="limitAria" />
       <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="fetchContent" /> <span data-i18n="includeContent">Include content</span></label>
       <button onclick="doSearch()" data-i18n="searchTest">Search test</button>
     </div>
     <div id="searchResults"></div>
     <div style="margin-top:12px;">
       <div class="row">
-        <input id="fetchUrl" placeholder="https://example.com" style="flex:1;" />
+        <input id="fetchUrl" placeholder="https://example.com" style="flex:1;" data-i18n-aria="fetchUrlAria" />
         <button onclick="doFetch()" class="secondary" data-i18n="extract">Extract content</button>
       </div>
       <div id="fetchResult"></div>
@@ -211,6 +214,7 @@
       guide7: 'Release builds: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
       dashUrlLabel: 'Dashboard URL: <span class="value" id="dashUrl">-</span>',
       hTest: "Live search & content extraction test", qPh: "Search keywords...",
+      qAria: "Search keywords", engineAria: "Search engine", limitAria: "Max results", fetchUrlAria: "URL to extract",
       includeContent: "Include content", searchTest: "Search test", extract: "Extract content",
       hLogs: "Live request log viewer",
       searching: "Searching...", noResults: "No results", extracting: "Extracting...",
@@ -246,6 +250,7 @@
       guide7: '배포본: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
       dashUrlLabel: '대시보드 URL: <span class="value" id="dashUrl">-</span>',
       hTest: "라이브 검색 & 본문 추출 테스트", qPh: "검색어 입력...",
+      qAria: "검색어", engineAria: "검색 엔진", limitAria: "최대 결과 수", fetchUrlAria: "본문을 추출할 URL",
       includeContent: "본문 포함", searchTest: "검색 테스트", extract: "본문 추출",
       hLogs: "실시간 요청 로그 뷰어",
       searching: "검색 중...", noResults: "결과 없음", extracting: "추출 중...",
@@ -281,6 +286,7 @@
       guide7: 'Versiones de distribución: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
       dashUrlLabel: 'URL del panel: <span class="value" id="dashUrl">-</span>',
       hTest: "Prueba de búsqueda y extracción de contenido", qPh: "Palabras clave de búsqueda...",
+      qAria: "Palabras clave", engineAria: "Motor de búsqueda", limitAria: "Resultados máximos", fetchUrlAria: "URL a extraer",
       includeContent: "Incluir contenido", searchTest: "Probar búsqueda", extract: "Extraer contenido",
       hLogs: "Visor de registros de solicitudes en vivo",
       searching: "Buscando...", noResults: "Sin resultados", extracting: "Extrayendo...",
@@ -300,6 +306,7 @@
   function applyI18n(){
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = T(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = T(el.getAttribute('data-i18n-ph')); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
   }
   applyI18n();
   const langSelect = document.getElementById('langSelect');
