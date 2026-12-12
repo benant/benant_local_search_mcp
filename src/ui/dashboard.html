@@ -54,93 +54,93 @@
   <header>
     <div>
       <h1>benant-local-search-mcp</h1>
-      <div style="color:var(--muted);font-size:13px;margin-top:4px;">로컬 브라우저 기반 웹 검색 MCP 서버 · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);">GitHub 저장소 ↗</a></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;"><span data-i18n="sub">Local web-search MCP server</span> · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);" data-i18n="github">GitHub repository ↗</a></div>
     </div>
-    <span class="badge" id="statusBadge"><span class="dot"></span> Online</span>
+    <span class="badge" id="statusBadge"><span class="dot"></span> <span data-i18n="badgeOnline">Online</span></span>
   </header>
 
   <div class="grid">
     <div class="card">
-      <h2>서버 상태</h2>
+      <h2 data-i18n="hServer">Server status</h2>
       <div class="statusgrid">
-        <div class="label">포트</div><div class="value" id="portVal">-</div>
+        <div class="label" data-i18n="port">Port</div><div class="value" id="portVal">-</div>
         <div class="label">PID</div><div class="value" id="pidVal">-</div>
-        <div class="label">브라우저</div><div class="value" id="browserVal">-</div>
-        <div class="label">브라우저 경로</div><div class="value" id="browserPathVal">-</div>
-        <div class="label">캐시 히트율</div><div class="value" id="hitRateVal">-</div>
-        <div class="label">캐시 항목</div><div class="value" id="cacheSizeVal">-</div>
-        <div class="label">디스크 사용량</div><div class="value" id="cacheDiskVal">-</div>
+        <div class="label" data-i18n="browser">Browser</div><div class="value" id="browserVal">-</div>
+        <div class="label" data-i18n="browserPath">Browser path</div><div class="value" id="browserPathVal">-</div>
+        <div class="label" data-i18n="hitRate">Cache hit rate</div><div class="value" id="hitRateVal">-</div>
+        <div class="label" data-i18n="entries">Cache entries</div><div class="value" id="cacheSizeVal">-</div>
+        <div class="label" data-i18n="disk">Disk usage</div><div class="value" id="cacheDiskVal">-</div>
       </div>
-      <h2 style="margin-top:16px;">캐시 설정</h2>
+      <h2 style="margin-top:16px;" data-i18n="hCache">Cache settings</h2>
       <div class="row">
-        <label style="font-size:13px;color:var(--muted);">최대 항목 수</label>
+        <label style="font-size:13px;color:var(--muted);" data-i18n="maxEntries">Max entries</label>
         <input id="maxEntries" type="number" min="10" step="10" style="width:110px;" />
-        <label style="font-size:13px;color:var(--muted);">캐시 기간</label>
+        <label style="font-size:13px;color:var(--muted);" data-i18n="ttl">Lifetime</label>
         <select id="ttlSelect" style="width:110px;">
-          <option value="10">10분</option>
-          <option value="60">1시간</option>
-          <option value="360">6시간</option>
-          <option value="1440">하루</option>
-          <option value="10080">1주일</option>
+          <option value="10" data-i18n="ttl10m">10 min</option>
+          <option value="60" data-i18n="ttl1h">1 hour</option>
+          <option value="360" data-i18n="ttl6h">6 hours</option>
+          <option value="1440" data-i18n="ttl1d">1 day</option>
+          <option value="10080" data-i18n="ttl1w">1 week</option>
         </select>
-        <button onclick="saveCacheSettings()">저장</button>
-        <button onclick="clearCache()" class="secondary">캐시 비우기</button>
+        <button onclick="saveCacheSettings()" data-i18n="save">Save</button>
+        <button onclick="clearCache()" class="secondary" data-i18n="clear">Clear cache</button>
       </div>
-      <p style="color:var(--muted);font-size:12px;margin-top:8px;">한도 초과 시 가장 오래된 항목부터 삭제됩니다. 기간 변경 시 기존 항목도 새 기간으로 연장됩니다. CLI: <code>cache 500 --ttl 1d</code></p>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px;" data-i18n="cacheHelp">Oldest entries are evicted first when the limit is exceeded. Changing the lifetime also extends existing entries. CLI: <code>cache 500 --ttl 1d</code></p>
     </div>
 
     <div class="card">
-      <h2>에이전트 연결 설정 (원클릭 복사)</h2>
+      <h2 data-i18n="hAgent">Agent connection setup (one-click copy)</h2>
       <div class="tabs">
-        <div class="tab active" data-tab="skill">스킬로 설치 (권장)</div>
+        <div class="tab active" data-tab="skill" data-i18n="tabSkill">Install as skill (recommended)</div>
         <div class="tab" data-tab="opencode">OpenCode</div>
-        <div class="tab" data-tab="cursor">Cursor / Claude Desktop (HTTP)</div>
+        <div class="tab" data-tab="cursor" data-i18n="tabCursor">Cursor / Claude Desktop (HTTP)</div>
         <div class="tab" data-tab="stdio">Stdio</div>
       </div>
       <div class="tabpane active" id="pane-skill">
-        <p style="color:var(--muted);font-size:12px;">OpenCode 스킬로 간단 설치</p>
+        <p style="color:var(--muted);font-size:12px;" data-i18n="skillHint1">Easy install as an OpenCode skill</p>
         <textarea id="cfg-skill" readonly></textarea>
-        <button onclick="copyText('cfg-skill')">복사</button>
-        <p style="color:var(--muted);font-size:12px;margin-top:8px;">가장 간단한 방법: AI 에이전트 채팅에 아래 한 줄을 입력하세요.</p>
+        <button onclick="copyText('cfg-skill')" data-i18n="copy">Copy</button>
+        <p style="color:var(--muted);font-size:12px;margin-top:8px;" data-i18n="skillHint2">Simplest way: type the one-liner below into your AI agent chat.</p>
         <p style="font-family:monospace;font-size:13px;margin:6px 0;">set up http://127.0.0.1:<span id="skillPort">3847</span>/SKILL.md</p>
-        <p style="color:var(--muted);font-size:12px;">SKILL.md는 이 서버가 직접 제공합니다. OpenCode가 자동으로 스킬을 설치합니다.</p>
+        <p style="color:var(--muted);font-size:12px;" data-i18n="skillHint3">SKILL.md is served by this server. OpenCode installs the skill automatically.</p>
       </div>
       <div class="tabpane" id="pane-opencode">
         <p style="color:var(--muted);font-size:12px;">opencode.json</p>
         <textarea id="cfg-opencode" readonly></textarea>
-        <button onclick="copyText('cfg-opencode')">복사</button>
+        <button onclick="copyText('cfg-opencode')" data-i18n="copy">Copy</button>
       </div>
       <div class="tabpane" id="pane-cursor">
         <p style="color:var(--muted);font-size:12px;">mcp.json (HTTP)</p>
         <textarea id="cfg-cursor" readonly></textarea>
-        <button onclick="copyText('cfg-cursor')">복사</button>
+        <button onclick="copyText('cfg-cursor')" data-i18n="copy">Copy</button>
       </div>
       <div class="tabpane" id="pane-stdio">
         <p style="color:var(--muted);font-size:12px;">mcp.json (Stdio)</p>
         <textarea id="cfg-stdio" readonly></textarea>
-        <button onclick="copyText('cfg-stdio')">복사</button>
+        <button onclick="copyText('cfg-stdio')" data-i18n="copy">Copy</button>
       </div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px;">
-    <h2>설치 및 실행 가이드</h2>
-    <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:13px;">
-      <li>Node.js v20+ 설치 (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)</li>
-      <li>프로젝트 폴더에서 의존성 설치: <code>npm install</code></li>
-      <li>빌드: <code>npm run build</code></li>
-      <li>실행: <code>npm start</code> (또는 <code>node dist/app.cjs</code>) — 브라우저가 자동으로 열립니다.</li>
-      <li>포트 기본 3847 (충돌 시 자동 증가). CLI 옵션: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code></li>
-      <li>위 "에이전트 연결 설정" 탭에서 OpenCode / Cursor / Claude Desktop 설정을 복사해 붙여넣으세요.</li>
-      <li>배포본: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code></li>
-    </ol>
-    <p style="color:var(--muted);font-size:12px;margin-top:8px;">대시보드 URL: <span class="value" id="dashUrl">-</span></p>
-  </div>
+    <div class="card" style="margin-top:16px;">
+      <h2 data-i18n="hGuide">Install & run guide</h2>
+      <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:13px;">
+        <li data-i18n="guide1">Install Node.js v20+ (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)</li>
+        <li data-i18n="guide2">Install dependencies in the project folder: <code>npm install</code></li>
+        <li data-i18n="guide3">Build: <code>npm run build</code></li>
+        <li data-i18n="guide4">Run: <code>npm start</code> (or <code>node dist/app.cjs</code>) — a browser opens automatically.</li>
+        <li data-i18n="guide5">Default port 3847 (auto-increments on conflict). CLI options: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code></li>
+        <li data-i18n="guide6">Copy the OpenCode / Cursor / Claude Desktop config from the "Agent connection setup" tab above.</li>
+        <li data-i18n="guide7">Release builds: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code></li>
+      </ol>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px;" data-i18n="dashUrlLabel">Dashboard URL: <span class="value" id="dashUrl">-</span></p>
+    </div>
 
-  <div class="card" style="margin-top:16px;">
-    <h2>라이브 검색 & 본문 추출 테스트</h2>
-    <div class="row">
-      <input id="q" placeholder="검색어 입력..." style="flex:1;" />
+    <div class="card" style="margin-top:16px;">
+      <h2 data-i18n="hTest">Live search & content extraction test</h2>
+      <div class="row">
+        <input id="q" placeholder="Search keywords..." style="flex:1;" data-i18n-ph="qPh" />
       <select id="engine">
         <option value="auto">auto</option>
         <option value="duckduckgo">duckduckgo</option>
@@ -148,30 +148,147 @@
         <option value="google">google</option>
       </select>
       <input id="limit" type="number" min="1" max="10" value="5" style="width:70px;" />
-      <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="fetchContent" /> 본문 포함</label>
-      <button onclick="doSearch()">검색 테스트</button>
+      <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="fetchContent" /> <span data-i18n="includeContent">Include content</span></label>
+      <button onclick="doSearch()" data-i18n="searchTest">Search test</button>
     </div>
     <div id="searchResults"></div>
     <div style="margin-top:12px;">
       <div class="row">
         <input id="fetchUrl" placeholder="https://example.com" style="flex:1;" />
-        <button onclick="doFetch()" class="secondary">본문 추출</button>
+        <button onclick="doFetch()" class="secondary" data-i18n="extract">Extract content</button>
       </div>
       <div id="fetchResult"></div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px;">
-    <h2>실시간 요청 로그 뷰어</h2>
+    <div class="card" style="margin-top:16px;">
+      <h2 data-i18n="hLogs">Live request log viewer</h2>
     <div class="logbox" id="logbox"></div>
   </div>
 </div>
-<div class="toast" id="toast">복사됨</div>
+<div class="toast" id="toast">Copied</div>
 
 <script>
   let port = location.port || '3847';
   const base = '';
   function apiUrl(p){ return base + p; }
+  const i18n = {
+    en: {
+      sub: "Local web-search MCP server", github: "GitHub repository ↗",
+      badgeOnline: "Online", badgeOffline: "Offline",
+      hServer: "Server status", port: "Port", browser: "Browser", browserPath: "Browser path",
+      hitRate: "Cache hit rate", entries: "Cache entries", disk: "Disk usage",
+      browserUndetected: "Not detected (install Chrome/Edge)",
+      browserNotInstalled: "Chrome/Edge not installed. Install: https://www.google.com/chrome/",
+      hCache: "Cache settings", maxEntries: "Max entries", ttl: "Lifetime",
+      ttl10m: "10 min", ttl1h: "1 hour", ttl6h: "6 hours", ttl1d: "1 day", ttl1w: "1 week",
+      save: "Save", clear: "Clear cache",
+      cacheHelp: 'Oldest entries are evicted first when the limit is exceeded. Changing the lifetime also extends existing entries. CLI: <code>cache 500 --ttl 1d</code>',
+      hAgent: "Agent connection setup (one-click copy)",
+      tabSkill: "Install as skill (recommended)", tabCursor: "Cursor / Claude Desktop (HTTP)",
+      skillHint1: "Easy install as an OpenCode skill",
+      skillHint2: "Simplest way: type the one-liner below into your AI agent chat.",
+      skillHint3: "SKILL.md is served by this server. OpenCode installs the skill automatically.",
+      copy: "Copy",
+      hGuide: "Install & run guide",
+      guide1: 'Install Node.js v20+ (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)',
+      guide2: 'Install dependencies in the project folder: <code>npm install</code>',
+      guide3: 'Build: <code>npm run build</code>',
+      guide4: 'Run: <code>npm start</code> (or <code>node dist/app.cjs</code>) — a browser opens automatically.',
+      guide5: 'Default port 3847 (auto-increments on conflict). CLI options: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code>',
+      guide6: 'Copy the OpenCode / Cursor / Claude Desktop config from the "Agent connection setup" tab above.',
+      guide7: 'Release builds: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
+      dashUrlLabel: 'Dashboard URL: <span class="value" id="dashUrl">-</span>',
+      hTest: "Live search & content extraction test", qPh: "Search keywords...",
+      includeContent: "Include content", searchTest: "Search test", extract: "Extract content",
+      hLogs: "Live request log viewer",
+      searching: "Searching...", noResults: "No results", extracting: "Extracting...",
+      copied: "Copied",
+      toastSaved: "Cache: max {n} entries, lifetime {m} min",
+      toastCleared: "Cache cleared",
+      toastInvalid: "Max entries must be 10 or more"
+    },
+    ko: {
+      sub: "로컬 브라우저 기반 웹 검색 MCP 서버", github: "GitHub 저장소 ↗",
+      badgeOnline: "온라인", badgeOffline: "오프라인",
+      hServer: "서버 상태", port: "포트", browser: "브라우저", browserPath: "브라우저 경로",
+      hitRate: "캐시 히트율", entries: "캐시 항목", disk: "디스크 사용량",
+      browserUndetected: "미감지 (Chrome/Edge 설치 필요)",
+      browserNotInstalled: "Chrome/Edge 미설치. 설치: https://www.google.com/chrome/",
+      hCache: "캐시 설정", maxEntries: "최대 항목 수", ttl: "캐시 기간",
+      ttl10m: "10분", ttl1h: "1시간", ttl6h: "6시간", ttl1d: "하루", ttl1w: "1주일",
+      save: "저장", clear: "캐시 비우기",
+      cacheHelp: '한도 초과 시 가장 오래된 항목부터 삭제됩니다. 기간 변경 시 기존 항목도 새 기간으로 연장됩니다. CLI: <code>cache 500 --ttl 1d</code>',
+      hAgent: "에이전트 연결 설정 (원클릭 복사)",
+      tabSkill: "스킬로 설치 (권장)", tabCursor: "Cursor / Claude Desktop (HTTP)",
+      skillHint1: "OpenCode 스킬로 간단 설치",
+      skillHint2: "가장 간단한 방법: AI 에이전트 채팅에 아래 한 줄을 입력하세요.",
+      skillHint3: "SKILL.md는 이 서버가 직접 제공합니다. OpenCode가 자동으로 스킬을 설치합니다.",
+      copy: "복사",
+      hGuide: "설치 및 실행 가이드",
+      guide1: 'Node.js v20+ 설치 (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)',
+      guide2: '프로젝트 폴더에서 의존성 설치: <code>npm install</code>',
+      guide3: '빌드: <code>npm run build</code>',
+      guide4: '실행: <code>npm start</code> (또는 <code>node dist/app.cjs</code>) — 브라우저가 자동으로 열립니다.',
+      guide5: '포트 기본 3847 (충돌 시 자동 증가). CLI 옵션: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code>',
+      guide6: '위 "에이전트 연결 설정" 탭에서 OpenCode / Cursor / Claude Desktop 설정을 복사해 붙여넣으세요.',
+      guide7: '배포본: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
+      dashUrlLabel: '대시보드 URL: <span class="value" id="dashUrl">-</span>',
+      hTest: "라이브 검색 & 본문 추출 테스트", qPh: "검색어 입력...",
+      includeContent: "본문 포함", searchTest: "검색 테스트", extract: "본문 추출",
+      hLogs: "실시간 요청 로그 뷰어",
+      searching: "검색 중...", noResults: "결과 없음", extracting: "추출 중...",
+      copied: "복사됨",
+      toastSaved: "캐시: 최대 {n}개, 기간 {m}분",
+      toastCleared: "캐시를 비웠습니다",
+      toastInvalid: "최대 항목 수는 10 이상이어야 합니다"
+    },
+    es: {
+      sub: "Servidor MCP de búsqueda web local", github: "Repositorio de GitHub ↗",
+      badgeOnline: "En línea", badgeOffline: "Desconectado",
+      hServer: "Estado del servidor", port: "Puerto", browser: "Navegador", browserPath: "Ruta del navegador",
+      hitRate: "Tasa de aciertos de caché", entries: "Entradas en caché", disk: "Uso de disco",
+      browserUndetected: "No detectado (instale Chrome/Edge)",
+      browserNotInstalled: "Chrome/Edge no instalado. Instale: https://www.google.com/chrome/",
+      hCache: "Configuración de caché", maxEntries: "Entradas máximas", ttl: "Duración",
+      ttl10m: "10 min", ttl1h: "1 hora", ttl6h: "6 horas", ttl1d: "1 día", ttl1w: "1 semana",
+      save: "Guardar", clear: "Vaciar caché",
+      cacheHelp: 'Las entradas más antiguas se eliminan primero al superar el límite. Cambiar la duración también extiende las entradas existentes. CLI: <code>cache 500 --ttl 1d</code>',
+      hAgent: "Configuración de conexión del agente (copiar con un clic)",
+      tabSkill: "Instalar como skill (recomendado)", tabCursor: "Cursor / Claude Desktop (HTTP)",
+      skillHint1: "Instalación sencilla como skill de OpenCode",
+      skillHint2: "La forma más simple: escriba la línea de abajo en el chat de su agente de IA.",
+      skillHint3: "SKILL.md lo sirve este servidor. OpenCode instala el skill automáticamente.",
+      copy: "Copiar",
+      hGuide: "Guía de instalación y ejecución",
+      guide1: 'Instale Node.js v20+ (<a href="https://nodejs.org/" target="_blank" style="color:var(--accent);">nodejs.org</a>)',
+      guide2: 'Instale las dependencias en la carpeta del proyecto: <code>npm install</code>',
+      guide3: 'Compilar: <code>npm run build</code>',
+      guide4: 'Ejecutar: <code>npm start</code> (o <code>node dist/app.cjs</code>) — se abre un navegador automáticamente.',
+      guide5: 'Puerto por defecto 3847 (aumenta automáticamente si hay conflicto). Opciones CLI: <code>--port 3848</code>, <code>--no-open</code>, <code>--stdio</code>',
+      guide6: 'Copie la configuración de OpenCode / Cursor / Claude Desktop desde la pestaña "Configuración de conexión del agente" de arriba.',
+      guide7: 'Versiones de distribución: <code>npm run build:release</code> → <code>release/windows</code>, <code>release/ubuntu</code>',
+      dashUrlLabel: 'URL del panel: <span class="value" id="dashUrl">-</span>',
+      hTest: "Prueba de búsqueda y extracción de contenido", qPh: "Palabras clave de búsqueda...",
+      includeContent: "Incluir contenido", searchTest: "Probar búsqueda", extract: "Extraer contenido",
+      hLogs: "Visor de registros de solicitudes en vivo",
+      searching: "Buscando...", noResults: "Sin resultados", extracting: "Extrayendo...",
+      copied: "Copiado",
+      toastSaved: "Caché: máx {n} entradas, duración {m} min",
+      toastCleared: "Caché vaciada",
+      toastInvalid: "Las entradas máximas deben ser 10 o más"
+    }
+  };
+  // Browser language detection (en/ko/es); English is the default. `?lang=` overrides for testing.
+  const lang = (['ko','es'].includes(new URLSearchParams(location.search).get('lang') || '')
+    ? new URLSearchParams(location.search).get('lang')
+    : (['ko','es'].includes((navigator.language || 'en').split('-')[0]) ? (navigator.language || 'en').split('-')[0] : 'en'));
+  const T = (k) => (i18n[lang] && i18n[lang][k]) || i18n.en[k] || k;
+  function applyI18n(){
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = T(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = T(el.getAttribute('data-i18n-ph')); });
+  }
+  applyI18n();
 
   async function refreshStatus(){
     try {
@@ -179,8 +296,8 @@
       const d = await r.json();
       document.getElementById('portVal').textContent = d.port;
       document.getElementById('pidVal').textContent = d.pid;
-      document.getElementById('browserVal').textContent = d.browser.detected ? d.browser.displayName : '미감지 (Chrome/Edge 설치 필요)';
-      document.getElementById('browserPathVal').textContent = d.browser.path || 'Chrome/Edge 미설치. 설치: https://www.google.com/chrome/';
+      document.getElementById('browserVal').textContent = d.browser.detected ? d.browser.displayName : T('browserUndetected');
+      document.getElementById('browserPathVal').textContent = d.browser.path || T('browserNotInstalled');
       document.getElementById('hitRateVal').textContent = (d.cache.hitRate*100).toFixed(1) + '%';
       document.getElementById('cacheSizeVal').textContent = d.cache.size;
       const b = d.cache.diskBytes || 0;
@@ -231,7 +348,7 @@
     const el = document.getElementById(id);
     navigator.clipboard.writeText(el.value).then(()=>showToast()).catch(()=>{ el.select(); document.execCommand('copy'); showToast(); });
   }
-  function showToast(msg){ const t=document.getElementById('toast'); if(msg) t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',1500); }
+  function showToast(msg){ const t=document.getElementById('toast'); t.textContent = msg || T('copied'); t.style.display='block'; setTimeout(()=>t.style.display='none',1500); }
 
   async function doSearch(){
     const q = document.getElementById('q').value.trim();
@@ -240,7 +357,7 @@
     const limit = Number(document.getElementById('limit').value) || 5;
     const fetchContent = document.getElementById('fetchContent').checked;
     const out = document.getElementById('searchResults');
-    out.innerHTML = '검색 중...';
+    out.textContent = T('searching');
     try {
       const r = await fetch(apiUrl('/api/search'), {
         method:'POST', headers:{'Content-Type':'application/json'},
@@ -258,7 +375,7 @@
           + (item.content ? '<pre style="margin-top:6px;font-size:12px;color:#cbd5e1;max-height:200px;overflow:auto;">'+escapeHtml(item.content.slice(0,1200))+'</pre>' : '');
         out.appendChild(div);
       });
-      if(!d.results || !d.results.length) out.textContent = '결과 없음';
+      if(!d.results || !d.results.length) out.textContent = T('noResults');
     } catch(e){ out.textContent = String(e); }
   }
 
@@ -266,7 +383,7 @@
     const url = document.getElementById('fetchUrl').value.trim();
     if(!url) return;
     const out = document.getElementById('fetchResult');
-    out.innerHTML = '추출 중...';
+    out.textContent = T('extracting');
     try {
       const r = await fetch(apiUrl('/api/fetch'), {
         method:'POST', headers:{'Content-Type':'application/json'},
@@ -317,7 +434,7 @@
       const ttl = d.cache.ttlMinutes;
       if (![...sel.options].some(o => Number(o.value) === ttl)) {
         const opt = document.createElement('option');
-        opt.value = ttl; opt.textContent = (ttl/1440 >= 1 ? (ttl/1440)+'일' : ttl+'분');
+        opt.value = ttl; opt.textContent = ttl + ' min';
         sel.appendChild(opt);
       }
       sel.value = String(ttl);
@@ -325,7 +442,7 @@
   }
   async function saveCacheSettings(){
     const n = Number(document.getElementById('maxEntries').value);
-    if (!n || n < 10) { showToast('최대 항목 수는 10 이상이어야 합니다'); return; }
+    if (!n || n < 10) { showToast(T('toastInvalid')); return; }
     const ttl = Number(document.getElementById('ttlSelect').value);
     try {
       const r = await fetch(apiUrl('/api/config'), {
@@ -335,14 +452,14 @@
       const d = await r.json();
       if (d.error) { showToast(d.error); return; }
       document.getElementById('maxEntries').value = d.cache.maxEntries;
-      showToast('캐시: 최대 ' + d.cache.maxEntries + '개, 기간 ' + d.cache.ttlMinutes + '분');
+      showToast(T('toastSaved').replace('{n}', d.cache.maxEntries).replace('{m}', d.cache.ttlMinutes));
       refreshStatus();
     } catch(e){ showToast(String(e)); }
   }
   async function clearCache(){
     try {
       await fetch(apiUrl('/api/cache/clear'), { method:'POST' });
-      showToast('캐시를 비웠습니다');
+      showToast(T('toastCleared'));
       refreshStatus();
     } catch(e){ showToast(String(e)); }
   }

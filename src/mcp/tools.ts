@@ -15,7 +15,7 @@ function getVersion(): string {
       if (typeof v === 'string') return v;
     }
   } catch {}
-  return '1.5.0';
+  return '1.6.0';
 }
 
 export function createMcpServer(): McpServer {
