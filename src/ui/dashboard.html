@@ -56,7 +56,15 @@
       <h1>benant-local-search-mcp</h1>
       <div style="color:var(--muted);font-size:13px;margin-top:4px;"><span data-i18n="sub">Local web-search MCP server</span> · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);" data-i18n="github">GitHub repository ↗</a></div>
     </div>
-    <span class="badge" id="statusBadge"><span class="dot"></span> <span data-i18n="badgeOnline">Online</span></span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <select id="langSelect" style="font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+        <option value="auto">🌐 Auto</option>
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+      </select>
+      <span class="badge" id="statusBadge"><span class="dot"></span> <span data-i18n="badgeOnline">Online</span></span>
+    </div>
   </header>
 
   <div class="grid">
@@ -279,16 +287,26 @@
       toastInvalid: "Las entradas máximas deben ser 10 o más"
     }
   };
-  // Browser language detection (en/ko/es); English is the default. `?lang=` overrides for testing.
-  const lang = (['ko','es'].includes(new URLSearchParams(location.search).get('lang') || '')
-    ? new URLSearchParams(location.search).get('lang')
-    : (['ko','es'].includes((navigator.language || 'en').split('-')[0]) ? (navigator.language || 'en').split('-')[0] : 'en'));
+  // Language: ?lang= param > saved choice (localStorage) > browser language. English is the default.
+  function detectLang(){ const b = (navigator.language || 'en').split('-')[0]; return ['ko','es'].includes(b) ? b : 'en'; }
+  const stored = localStorage.getItem('lang');
+  const langParam = new URLSearchParams(location.search).get('lang');
+  let lang = ['en','ko','es'].includes(langParam || '') ? langParam : (['en','ko','es'].includes(stored || '') ? stored : detectLang());
   const T = (k) => (i18n[lang] && i18n[lang][k]) || i18n.en[k] || k;
   function applyI18n(){
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = T(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = T(el.getAttribute('data-i18n-ph')); });
   }
   applyI18n();
+  const langSelect = document.getElementById('langSelect');
+  langSelect.value = ['en','ko','es'].includes(langParam || '') ? langParam : (['en','ko','es'].includes(stored || '') ? stored : 'auto');
+  langSelect.addEventListener('change', () => {
+    const v = langSelect.value;
+    if (v === 'auto') localStorage.removeItem('lang'); else localStorage.setItem('lang', v);
+    lang = v === 'auto' ? detectLang() : v;
+    applyI18n();
+    refreshStatus(); // re-render dynamic strings (browser info) in the new language
+  });
 
   async function refreshStatus(){
     try {
