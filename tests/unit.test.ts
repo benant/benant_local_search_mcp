@@ -3,6 +3,7 @@ import { clampMaxEntries, clampTtlMinutes, parseTtlMinutes } from '../src/storag
 import { FileCache } from '../src/storage/cache';
 import { detectSystemBrowser } from '../src/search/browser-manager';
 import { extractFromHtml } from '../src/search/page-extractor';
+import { decodeDdgUrl, parseDdgHtml } from '../src/search/http-engines';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -95,6 +96,49 @@ describe('detectSystemBrowser', () => {
     } else {
       expect(p).toBeNull();
     }
+  });
+});
+
+describe('http-engines parsers', () => {
+  it('parses DDG html blocks, decodes uddg URLs and skips ad cards', () => {
+    const html = `
+      <div class="result results_links results_links_deep web-result">
+        <div class="links_main links_deep result__body">
+          <h2 class="result__title"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa&amp;rut=x">Example &amp; Title</a></h2>
+          <a class="result__snippet" href="...">First snippet</a>
+        </div>
+      </div>
+      <div class="result results_links results_links_deep web-result result--ad">
+        <div class="links_main links_deep result__body">
+          <h2 class="result__title"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fads.example.com">Ad card</a></h2>
+          <a class="result__snippet" href="...">Ad snippet</a>
+        </div>
+      </div>
+      <div class="result results_links results_links_deep web-result">
+        <div class="links_main links_deep result__body">
+          <h2 class="result__title"><a class="result__a" href="https://example.com/b">Second</a></h2>
+        </div>
+      </div>`;
+    const items = parseDdgHtml(html, 10);
+    expect(items).toHaveLength(2);
+    expect(items[0].title).toBe('Example & Title');
+    expect(items[0].url).toBe('https://example.com/a');
+    expect(items[0].snippet).toBe('First snippet');
+    expect(items[1].snippet).toBe('');
+  });
+
+  it('respects the limit when parsing DDG html', () => {
+    const one = '<div class="result results_links"><h2><a class="result__a" href="https://example.com/x">T</a></h2></div>';
+    expect(parseDdgHtml(one.repeat(5), 3)).toHaveLength(3);
+  });
+
+  it('returns no items from challenge/empty pages', () => {
+    expect(parseDdgHtml('<html><body>anomaly detected</body></html>', 5)).toEqual([]);
+  });
+
+  it('decodes DDG redirect URLs', () => {
+    expect(decodeDdgUrl('//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fp%3Fx%3D1&rut=abc')).toBe('https://example.com/p?x=1');
+    expect(decodeDdgUrl('https://example.com/direct')).toBe('https://example.com/direct');
   });
 });
 

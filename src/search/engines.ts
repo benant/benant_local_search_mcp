@@ -1,4 +1,6 @@
 import { browserManager } from './browser-manager';
+import { httpSearchDuckDuckGo, decodeDdgUrl } from './http-engines';
+import { logger } from '../storage/logger';
 
 export interface SearchResultItem {
   title: string;
@@ -9,19 +11,14 @@ export interface SearchResultItem {
 
 export type EngineName = 'auto' | 'duckduckgo' | 'bing' | 'google';
 
-function decodeDdgUrl(href: string): string {
-  try {
-    if (href.includes('uddg=')) {
-      const u = new URL(href, 'https://duckduckgo.com');
-      const uddg = u.searchParams.get('uddg');
-      if (uddg) return decodeURIComponent(uddg);
-    }
-  } catch {}
-  if (href.startsWith('//')) return 'https:' + href;
-  return href;
-}
-
 async function searchDuckDuckGo(query: string, limit: number): Promise<SearchResultItem[]> {
+  // Fast path: SERP over plain HTTP, no browser. Falls back below on failure.
+  try {
+    const items = await httpSearchDuckDuckGo(query, limit);
+    return items.map((it) => ({ ...it, engine: 'duckduckgo' as const }));
+  } catch (e) {
+    logger.debug('HTTP DDG search failed, falling back to browser', { error: e instanceof Error ? e.message : String(e) });
+  }
   const { page } = await browserManager.newPage({ headless: true });
   try {
     const url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(query);

@@ -73,7 +73,7 @@ function getVersion(): string {
       }
     }
   } catch {}
-  return '1.8.0';
+  return '1.9.0';
 }
 
 async function main() {
