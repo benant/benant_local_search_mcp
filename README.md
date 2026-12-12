@@ -71,8 +71,9 @@ benant_local_search_mcp --stdio    # stdio MCP bridge
 benant_local_search_mcp stop       # stop running server
 benant_local_search_mcp update            # git pull + rebuild + restart (git installs)
 benant_local_search_mcp update --check    # check only, no changes
-benant_local_search_mcp cache             # cache status (size, hit rate)
+benant_local_search_mcp cache             # cache status (size, hit rate, lifetime)
 benant_local_search_mcp cache 1000        # set max cache entries (default 500)
+benant_local_search_mcp cache --ttl 1d    # set cache lifetime (10m/1h/1d/1w presets in dashboard)
 benant_local_search_mcp cache --clear     # clear the cache
 benant_local_search_mcp --version  # show version
 benant_local_search_mcp --help

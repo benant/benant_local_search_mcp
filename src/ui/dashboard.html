@@ -54,7 +54,7 @@
   <header>
     <div>
       <h1>benant-local-search-mcp</h1>
-      <div style="color:var(--muted);font-size:13px;margin-top:4px;">로컬 브라우저 기반 웹 검색 MCP 서버</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;">로컬 브라우저 기반 웹 검색 MCP 서버 · <a href="https://github.com/benant/benant_local_search_mcp" target="_blank" rel="noopener" style="color:var(--accent);">GitHub 저장소 ↗</a></div>
     </div>
     <span class="badge" id="statusBadge"><span class="dot"></span> Online</span>
   </header>
@@ -74,10 +74,18 @@
       <div class="row">
         <label style="font-size:13px;color:var(--muted);">최대 항목 수</label>
         <input id="maxEntries" type="number" min="10" step="10" style="width:110px;" />
-        <button onclick="saveMaxEntries()">저장</button>
+        <label style="font-size:13px;color:var(--muted);">캐시 기간</label>
+        <select id="ttlSelect" style="width:110px;">
+          <option value="10">10분</option>
+          <option value="60">1시간</option>
+          <option value="360">6시간</option>
+          <option value="1440">하루</option>
+          <option value="10080">1주일</option>
+        </select>
+        <button onclick="saveCacheSettings()">저장</button>
         <button onclick="clearCache()" class="secondary">캐시 비우기</button>
       </div>
-      <p style="color:var(--muted);font-size:12px;margin-top:8px;">한도 초과 시 가장 오래된 항목부터 삭제됩니다. CLI: <code>benant_local_search_mcp cache &lt;n&gt;</code></p>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px;">한도 초과 시 가장 오래된 항목부터 삭제됩니다. 기간 변경 시 기존 항목도 새 기간으로 연장됩니다. CLI: <code>cache 500 --ttl 1d</code></p>
     </div>
 
     <div class="card">
@@ -301,20 +309,29 @@
       const r = await fetch(apiUrl('/api/config'));
       const d = await r.json();
       document.getElementById('maxEntries').value = d.cache.maxEntries;
+      const sel = document.getElementById('ttlSelect');
+      const ttl = d.cache.ttlMinutes;
+      if (![...sel.options].some(o => Number(o.value) === ttl)) {
+        const opt = document.createElement('option');
+        opt.value = ttl; opt.textContent = (ttl/1440 >= 1 ? (ttl/1440)+'일' : ttl+'분');
+        sel.appendChild(opt);
+      }
+      sel.value = String(ttl);
     } catch(e){}
   }
-  async function saveMaxEntries(){
+  async function saveCacheSettings(){
     const n = Number(document.getElementById('maxEntries').value);
-    if (!n || n < 10) { showToast('10 이상의 숫자를 입력하세요'); return; }
+    if (!n || n < 10) { showToast('최대 항목 수는 10 이상이어야 합니다'); return; }
+    const ttl = Number(document.getElementById('ttlSelect').value);
     try {
       const r = await fetch(apiUrl('/api/config'), {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ cache: { maxEntries: n } })
+        body: JSON.stringify({ cache: { maxEntries: n, ttlMinutes: ttl } })
       });
       const d = await r.json();
       if (d.error) { showToast(d.error); return; }
       document.getElementById('maxEntries').value = d.cache.maxEntries;
-      showToast('캐시 최대 항목 수: ' + d.cache.maxEntries);
+      showToast('캐시: 최대 ' + d.cache.maxEntries + '개, 기간 ' + d.cache.ttlMinutes + '분');
       refreshStatus();
     } catch(e){ showToast(String(e)); }
   }

@@ -44,6 +44,7 @@ Usage:
   benant_local_search_mcp update --check   Check for updates without applying
   benant_local_search_mcp cache            Show cache status
   benant_local_search_mcp cache <n>        Set max cache entries
+  benant_local_search_mcp cache --ttl <d>  Set cache lifetime (90m, 12h, 1d, 1w)
   benant_local_search_mcp cache --clear    Clear the cache
   benant_local_search_mcp --version       Show version
   benant_local_search_mcp --help          Show this help
@@ -72,7 +73,7 @@ function getVersion(): string {
       }
     }
   } catch {}
-  return '1.3.0';
+  return '1.4.0';
 }
 
 async function main() {

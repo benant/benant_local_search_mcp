@@ -30,7 +30,7 @@ function loadSkillMd(): string {
   // embedded fallback
   return `---
 name: benant-local-search-mcp
-version: 1.3.0
+version: 1.4.0
 description: Local, API-key-free web search MCP server.
 ---
 
@@ -163,31 +163,42 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
         size: cache.stats().size,
         hitRate: cache.hitRate(),
         maxEntries: cache.getMaxEntries(),
+        ttlMinutes: cache.getTtlMinutes(),
       },
     });
   });
 
   app.get('/api/config', (_req, res) => {
-    res.json({ cache: { maxEntries: cache.getMaxEntries() } });
+    res.json({ cache: { maxEntries: cache.getMaxEntries(), ttlMinutes: cache.getTtlMinutes() } });
   });
 
   app.post('/api/config', (req, res) => {
     const body: unknown = req.body || {};
     if (body && typeof body === 'object' && 'cache' in body) {
       const c = body.cache; // unknown after `in` narrowing
-      if (!c || typeof c !== 'object' || !('maxEntries' in c)) {
-        res.status(400).json({ error: 'cache.maxEntries (number) is required' });
+      if (!c || typeof c !== 'object' || (!('maxEntries' in c) && !('ttlMinutes' in c))) {
+        res.status(400).json({ error: 'cache.maxEntries or cache.ttlMinutes (number) is required' });
         return;
       }
-      const v = c.maxEntries; // unknown after `in` narrowing
-      if (typeof v !== 'number') {
-        res.status(400).json({ error: 'cache.maxEntries (number) is required' });
-        return;
+      if ('maxEntries' in c) {
+        const v = c.maxEntries; // unknown after `in` narrowing
+        if (typeof v !== 'number') {
+          res.status(400).json({ error: 'cache.maxEntries must be a number' });
+          return;
+        }
+        cache.setMaxEntries(v);
       }
-      cache.setMaxEntries(v);
+      if ('ttlMinutes' in c) {
+        const t = c.ttlMinutes; // unknown after `in` narrowing
+        if (typeof t !== 'number') {
+          res.status(400).json({ error: 'cache.ttlMinutes must be a number' });
+          return;
+        }
+        cache.setTtlMinutes(t);
+      }
     }
-    saveConfig({ cache: { maxEntries: cache.getMaxEntries() } });
-    res.json({ cache: { maxEntries: cache.getMaxEntries() } });
+    saveConfig({ cache: { maxEntries: cache.getMaxEntries(), ttlMinutes: cache.getTtlMinutes() } });
+    res.json({ cache: { maxEntries: cache.getMaxEntries(), ttlMinutes: cache.getTtlMinutes() } });
   });
 
   app.post('/api/cache/clear', (_req, res) => {
@@ -209,7 +220,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
       const cacheHit = !!results;
       if (!results) {
         results = await searchWeb(query, lim, eng);
-        cache.set(cacheKey, results, 10 * 60 * 1000);
+        cache.set(cacheKey, results);
       }
       let enriched: any = results;
       if (fetchContent) {
@@ -244,7 +255,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ port: 
       const cacheHit = !!page;
       if (!page) {
         page = await fetchPage(url, ml);
-        cache.set(cacheKey, page, 30 * 60 * 1000);
+        cache.set(cacheKey, page);
       }
       res.json({ ...page, cached: cacheHit });
     } catch (e) {

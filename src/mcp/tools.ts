@@ -15,7 +15,7 @@ function getVersion(): string {
       if (typeof v === 'string') return v;
     }
   } catch {}
-  return '1.3.0';
+  return '1.4.0';
 }
 
 export function createMcpServer(): McpServer {
@@ -40,7 +40,7 @@ export function createMcpServer(): McpServer {
       let cacheHit = !!results;
       if (!results) {
         results = await searchWeb(query, limit, engine as EngineName);
-        cache.set(cacheKey, results, 10 * 60 * 1000);
+        cache.set(cacheKey, results);
       }
       let enriched: any = results;
       if (fetchContent && Array.isArray(results)) {
@@ -80,7 +80,7 @@ export function createMcpServer(): McpServer {
       let cacheHit = !!page;
       if (!page) {
         page = await fetchPage(url, maxLength);
-        cache.set(cacheKey, page, 30 * 60 * 1000);
+        cache.set(cacheKey, page);
       }
       const elapsed = Date.now() - t0;
       logger.info('fetch_page', { url, maxLength, cacheHit, elapsed });

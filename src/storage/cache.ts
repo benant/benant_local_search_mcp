@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { APP_DATA_DIR } from './logger';
-import { clampMaxEntries, CACHE_DEFAULT_ENTRIES, loadConfig } from './config';
+import { clampMaxEntries, clampTtlMinutes, CACHE_DEFAULT_ENTRIES, CACHE_DEFAULT_TTL_MIN, loadConfig } from './config';
 
 export const CACHE_DIR = path.join(APP_DATA_DIR, 'cache');
 
@@ -26,7 +26,7 @@ function keyFile(key: string): string {
 
 export class FileCache {
   constructor(
-    private defaultTtlMs = 10 * 60 * 1000,
+    private defaultTtlMs = CACHE_DEFAULT_TTL_MIN * 60 * 1000,
     private maxEntries = CACHE_DEFAULT_ENTRIES
   ) {}
 
@@ -37,6 +37,31 @@ export class FileCache {
   setMaxEntries(n: number): void {
     this.maxEntries = clampMaxEntries(n);
     this.enforceLimit();
+  }
+
+  getTtlMinutes(): number {
+    return this.defaultTtlMs / 60000;
+  }
+
+  /** Change the default TTL and re-stamp existing entries so they keep the new lifetime. */
+  setTtlMinutes(n: number): void {
+    this.defaultTtlMs = clampTtlMinutes(n) * 60000;
+    let files: string[];
+    try {
+      files = fs.readdirSync(CACHE_DIR).filter((f) => f.endsWith('.json'));
+    } catch {
+      return;
+    }
+    for (const f of files) {
+      const p = path.join(CACHE_DIR, f);
+      try {
+        const obj = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (obj && typeof obj === 'object' && typeof obj.value !== 'undefined') {
+          obj.expiresAt = Date.now() + this.defaultTtlMs;
+          fs.writeFileSync(p, JSON.stringify(obj), 'utf8');
+        }
+      } catch {}
+    }
   }
 
   /** Evict oldest entries (by file mtime) while over the configured limit. */
@@ -139,7 +164,10 @@ export class FileCache {
   }
 }
 
-export const cache = new FileCache(10 * 60 * 1000, clampMaxEntries(loadConfig().cache.maxEntries));
+export const cache = new FileCache(
+  clampTtlMinutes(loadConfig().cache.ttlMinutes) * 60000,
+  clampMaxEntries(loadConfig().cache.maxEntries)
+);
 export function resetCacheStats(): void {
   hits = 0;
   misses = 0;

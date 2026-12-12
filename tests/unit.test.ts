@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { clampMaxEntries } from '../src/storage/config';
+import { clampMaxEntries, clampTtlMinutes, parseTtlMinutes } from '../src/storage/config';
 import { FileCache } from '../src/storage/cache';
 import { detectSystemBrowser } from '../src/search/browser-manager';
 import { extractFromHtml } from '../src/search/page-extractor';
@@ -66,6 +66,24 @@ describe('clampMaxEntries', () => {
     expect(clampMaxEntries(999999)).toBe(100000);
     expect(clampMaxEntries('abc')).toBe(500);
     expect(clampMaxEntries(1234)).toBe(1234);
+  });
+});
+
+describe('TTL config', () => {
+  it('parses duration suffixes', () => {
+    expect(parseTtlMinutes('90')).toBe(90);
+    expect(parseTtlMinutes('90m')).toBe(90);
+    expect(parseTtlMinutes('12h')).toBe(720);
+    expect(parseTtlMinutes('1d')).toBe(1440);
+    expect(parseTtlMinutes('1w')).toBe(10080);
+    expect(parseTtlMinutes('abc')).toBeNull();
+    expect(parseTtlMinutes('1x')).toBeNull();
+  });
+  it('clamps ttl to bounds', () => {
+    expect(clampTtlMinutes(0)).toBe(1);
+    expect(clampTtlMinutes(999999)).toBe(43200);
+    expect(clampTtlMinutes('abc')).toBe(10);
+    expect(clampTtlMinutes(1440)).toBe(1440);
   });
 });
 
