@@ -1,6 +1,6 @@
 {
   "name": "benant-local-search-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A personal local web search MCP server. Built to avoid paying for search APIs or manually copy-pasting search results into AI agents for occasional lookups.",
   "main": "dist/app.cjs",
   "bin": {

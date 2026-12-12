@@ -180,10 +180,13 @@
     document.getElementById('cfg-opencode').value = JSON.stringify({
       "$schema": "https://opencode.ai/config.json",
       "mcp": {
-        "benant-local-search": {
-          "type": "remote",
-          "url": url,
-          "enabled": true
+        "servers": {
+          "benant-local-search": {
+            "type": "remote",
+            "url": url,
+            "oauth": false,
+            "disabled": false
+          }
         }
       }
     }, null, 2);

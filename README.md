@@ -79,19 +79,21 @@ MCP endpoint: `http://127.0.0.1:<port>/mcp`
 ## MCP client configuration
 
 OpenCode (`opencode.json`):
-```json
+```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "benant-local-search": {
-      "type": "remote",
-      "url": "http://127.0.0.1:3847/mcp",
-      "enabled": true
+    "servers": {
+      "benant-local-search": {
+        "type": "remote",
+        "url": "http://127.0.0.1:3847/mcp",
+        "oauth": false,
+        "disabled": false
+      }
     }
   }
 }
 ```
-
 Cursor / Claude Desktop (`mcp.json`):
 ```json
 {
@@ -102,7 +104,6 @@ Cursor / Claude Desktop (`mcp.json`):
   }
 }
 ```
-
 Stdio:
 ```json
 {

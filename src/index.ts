@@ -59,7 +59,7 @@ function getVersion(): string {
       return pkg.version;
     }
   } catch {}
-  return '1.1.0';
+  return '1.1.1';
 }
 
 function readRuntime(): { port: number; pid: number } | null {

@@ -1,6 +1,6 @@
 ---
 name: benant-local-search-mcp
-version: 1.1.0
+version: 1.1.1
 description: >
   Local, API-key-free web search MCP server using the system Chrome/Edge browser.
   Provides web_search and fetch_page tools via Streamable HTTP (/mcp) or stdio.
@@ -57,14 +57,17 @@ MCP 도구(`web_search`, `fetch_page`) 호출이 실패하거나 응답이 없�
 ## MCP 연결
 
 - OpenCode (`opencode.json`):
-  ```json
+  ```jsonc
   {
     "$schema": "https://opencode.ai/config.json",
     "mcp": {
-      "benant-local-search": {
-        "type": "remote",
-        "url": "http://127.0.0.1:3847/mcp",
-        "enabled": true
+      "servers": {
+        "benant-local-search": {
+          "type": "remote",
+          "url": "http://127.0.0.1:3847/mcp",
+          "oauth": false,
+          "disabled": false
+        }
       }
     }
   }
